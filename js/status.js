@@ -1,7 +1,7 @@
 // 참여 현황 페이지: 함께 채우는 152인분 도시락이 얼마나 찼는지 보여 줍니다.
-import { GOAL, SHARE_TITLE } from './config.js?v=20261205a';
-import * as art from './art.js?v=20261205a';
-import * as counter from './counter.js?v=20261205a';
+import { GOAL, SHARE_TITLE } from './config.js?v=20261205b';
+import * as art from './art.js?v=20261205b';
+import * as counter from './counter.js?v=20261205b';
 
 const $ = (sel) => document.querySelector(sel);
 const screen = $('#screen');
@@ -36,7 +36,9 @@ function gridSVG(n, animate) {
       cells += `<g class="cell on" style="animation-delay:${delay}ms;transform-origin:${x + CELL / 2}px ${y + CELL / 2}px">
         <use href="#mini" x="${x}" y="${y}" fill="${PALETTE[(i * 7) % PALETTE.length]}"/></g>`;
     } else {
-      cells += `<rect x="${x + 4}" y="${y + 5}" width="${CELL - 8}" height="${CELL - 10}" rx="5" fill="none" stroke="#e2cba6" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+      // 빈칸에는 몇 번째 도시락 자리인지 숫자를 적습니다.
+      cells += `<rect x="${x + 3}" y="${y + 4}" width="${CELL - 6}" height="${CELL - 8}" rx="5" fill="#fffdf8" stroke="#e2cba6" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="${x + CELL / 2}" y="${y + CELL / 2 + 3.6}" text-anchor="middle" font-family="Jua, sans-serif" font-size="${i + 1 >= 100 ? 9.5 : 10.5}" fill="${i === n ? '#e8633a' : '#c4a77d'}">${i + 1}</text>`;
     }
   }
   return `<svg viewBox="0 0 ${COLS * CELL} ${rows * CELL}" class="grid-svg ${animate ? 'animate' : ''}" role="img" aria-label="152칸 중 ${Math.min(n, GOAL)}칸 채워짐">
@@ -96,7 +98,7 @@ function render(n) {
       <h1 class="status-title" id="headline"></h1>
       <div class="big-tray">
         <div class="stage tray" id="tray"></div>
-        <div class="pct-badge"><b id="pct">0</b><span>%</span></div>
+        <div class="pct-badge"><div class="pct-in"><b id="pct">0</b><span>%</span></div></div>
       </div>
       <div class="meter">
         <div class="meter-head"><b>참여한 도시락</b><span><strong id="num" data-v="0">0</strong> / ${GOAL}인분</span></div>

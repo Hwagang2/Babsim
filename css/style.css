@@ -240,14 +240,16 @@ textarea:focus, input:focus { outline: none; border-color: var(--main); }
 .status.loading { color: var(--sub); padding: 60px 18px; }
 .status-title { font-size: 32px; margin: 6px 0 4px; }
 .status-title em { font-style: normal; color: var(--main); }
-.big-tray { position: relative; margin-top: 52px; }
+.big-tray { position: relative; margin-top: 56px; }
 .pct-badge {
-  position: absolute; left: 50%; top: -46px; margin-left: -42px; width: 84px; height: 84px; border-radius: 50%; z-index: 1;
-  background: var(--main); color: #fff; display: flex; align-items: baseline; justify-content: center; padding-top: 22px;
-  font-family: 'Jua', sans-serif; box-shadow: 0 5px 0 var(--main-dark), 0 0 0 5px var(--card); transform: rotate(-6deg);
+  position: absolute; left: 50%; top: -48px; margin-left: -46px; width: 92px; height: 92px; border-radius: 50%; z-index: 1;
+  background: var(--main); color: #fff; display: grid; place-items: center;
+  font-family: 'Jua', sans-serif; box-shadow: 0 5px 0 var(--main-dark), 0 0 0 5px var(--card);
 }
-.pct-badge b { font-weight: 400; font-size: 34px; line-height: 1; }
-.pct-badge span { font-size: 16px; margin-left: 1px; }
+/* 숫자와 % 를 한 덩어리로 원의 정가운데에 놓습니다. */
+.pct-in { display: flex; align-items: baseline; justify-content: center; line-height: 1; transform: translateY(1px); }
+.pct-badge b { font-weight: 400; font-size: 32px; line-height: 1; letter-spacing: -.5px; }
+.pct-badge span { font-size: 16px; margin-left: 2px; }
 .status-sub { margin: 10px 0 0; font-size: 15px; }
 .status-sub b { color: var(--main); }
 .milestones { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
