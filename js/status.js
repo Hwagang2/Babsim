@@ -1,7 +1,7 @@
 // 참여 현황 페이지: 함께 채우는 152인분 도시락이 얼마나 찼는지 보여 줍니다.
-import { GOAL, SHARE_TITLE } from './config.js?v=20261205b';
-import * as art from './art.js?v=20261205b';
-import * as counter from './counter.js?v=20261205b';
+import { GOAL, SHARE_TITLE } from './config.js?v=20261205c';
+import * as art from './art.js?v=20261205c';
+import * as counter from './counter.js?v=20261205c';
 
 const $ = (sel) => document.querySelector(sel);
 const screen = $('#screen');
@@ -15,9 +15,9 @@ const MILESTONES = [
 ];
 
 function trayState(pct) {
-  const dishesAll = ['egg', 'kimchi', 'spinach', 'bulgogi'];
+  const dishesAll = ['egg', 'sausage', 'tomato', 'spinach'];
   const n = pct >= 100 ? 4 : pct >= 87.5 ? 3 : pct >= 75 ? 2 : pct >= 62.5 ? 1 : 0;
-  return { rice: pct >= 25, soup: pct >= 50, dishes: dishesAll.slice(0, n) };
+  return { rice: pct >= 25, soup: pct >= 50, riceType: 'animal', soupType: 'kimchi', dishes: dishesAll.slice(0, n) };
 }
 
 // 152칸 미니 도시락판 (12칸 × 13줄)

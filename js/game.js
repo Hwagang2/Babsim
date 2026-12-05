@@ -1,7 +1,7 @@
-import { GOAL, DONATE_URL, SHARE_URL, SHARE_TEXT, SHARE_TITLE } from './config.js?v=20261205b';
-import * as art from './art.js?v=20261205b';
-import { QUIZ } from './quiz.js?v=20261205b';
-import * as counter from './counter.js?v=20261205b';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205c';
+import * as art from './art.js?v=20261205c';
+import { QUIZ } from './quiz.js?v=20261205c';
+import * as counter from './counter.js?v=20261205c';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -14,6 +14,8 @@ const fresh = () => ({
   stickers: [],
   message: '',
   from: '',
+  riceType: 'plain',
+  soupType: 'doenjang',
   rice: false,
   soup: false,
   quiz: 0,
@@ -38,6 +40,25 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const screen = $('#screen');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// 받침에 따라 조사 고르기: josa('된장국', '이', '가') → '된장국이'
+const josa = (word, withB, withoutB) => {
+  const c = word.charCodeAt(word.length - 1) - 0xac00;
+  return word + (c >= 0 && c <= 11171 && c % 28 ? withB : withoutB);
+};
+const foodPicks = (list, key, thumb) =>
+  `<div class="food-picks">${list
+    .map((f) => `<button class="food-pick" data-pick="${key}" data-val="${f.id}" aria-pressed="${S[key] === f.id}">${thumb(f.id)}<span>${f.name}</span></button>`)
+    .join('')}</div>`;
+function bindFoodPicks() {
+  $$('[data-pick]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        S[b.dataset.pick] = b.dataset.val;
+        save();
+        $$(`[data-pick="${b.dataset.pick}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      }),
+  );
+}
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -147,10 +168,10 @@ function render() {
 
 /* 시작 */
 function renderIntro() {
-  const sample = { rice: true, soup: true, dishes: ['egg', 'kimchi', 'spinach', 'bulgogi'] };
+  const sample = { rice: true, soup: true, riceType: 'animal', soupType: 'kimchi', dishes: ['egg', 'sausage', 'tomato', 'spinach'] };
   screen.innerHTML = `<section class="intro">
     <p class="eyebrow">참여형 곽밥 완성 프로젝트</p>
-    <h1>오늘의 곽밥을<br>부탁해!</h1>
+    <h1>오늘의 곽밥을<br><span class="red">부탁해!</span></h1>
     <p class="lead">조선학교 학생들을 위한 도시락을 함께 완성해 주세요.<br>여러분의 도시락이 모여 <b>${GOAL}인분</b>이 됩니다.</p>
     <div class="stage tray float">${art.traySVG(sample)}</div>
     <a class="meter-link" href="status.html" aria-label="참여 현황 보기"><div data-progress></div></a>
@@ -204,6 +225,7 @@ function renderRice() {
       ).join('')}</div>
       ${S.stickers.length ? '<button class="link" id="clearStickers">스티커 모두 떼기</button>' : ''}
     </div>
+    <div class="field"><h3>어떤 밥을 담을까요?</h3>${foodPicks(art.RICES, 'riceType', art.riceThumb)}</div>
     <button class="btn primary big" id="done">이 포장으로 밥 채우기 🍚</button>
   </section>`;
 
@@ -229,9 +251,11 @@ function renderRice() {
   const clear = $('#clearStickers');
   if (clear) clear.onclick = () => ((S.stickers = []), save(), renderRice());
   bindStickerDrag($('#stage'));
+  bindFoodPicks();
   $('#done').onclick = () => {
     S.rice = true;
-    reward('rice', '밥을 가득 채웠어요!', '따끈한 흰쌀밥이 도시락에 담겼어요. 이제 학생들을 위한 국을 준비해 볼까요?', '다음: 국 준비하기', 2);
+    const name = art.nameOf(art.RICES, S.riceType);
+    reward('rice', `${josa(name, '을', '를')} 가득 채웠어요!`, '맛있는 밥이 도시락에 담겼어요. 이제 학생들을 위한 국을 준비해 볼까요?', '다음: 국 준비하기', 2);
   };
 }
 
@@ -307,6 +331,7 @@ function renderSoup() {
       <span>보내는 사람 <small>(선택)</small></span>
       <input id="from" maxlength="12" placeholder="익명의 친구" value="${esc(S.from)}">
     </label>
+    <div class="field"><h3>어떤 국을 준비할까요?</h3>${foodPicks(art.SOUPS, 'soupType', art.soupThumb)}</div>
     <button class="btn primary big" id="done">편지 새기고 국 준비하기 🍲</button>
   </section>`;
 
@@ -325,9 +350,11 @@ function renderSoup() {
   from.oninput = update;
   $$('[data-suggest]').forEach((b) => (b.onclick = () => ((msg.value = b.dataset.suggest), update())));
   btn.disabled = S.message.trim().length < 2;
+  bindFoodPicks();
   btn.onclick = () => {
     S.soup = true;
-    reward('soup', '따뜻한 국이 준비됐어요!', '응원 편지가 포장지에 새겨졌어요. 이제 조선학교 퀴즈를 풀고 첫 번째 반찬을 골라 볼까요?', '다음: 퀴즈 풀기', 3);
+    const name = art.nameOf(art.SOUPS, S.soupType);
+    reward('soup', `따뜻한 ${josa(name, '이', '가')} 준비됐어요!`, '응원 편지가 포장지에 새겨졌어요. 이제 조선학교 퀴즈를 풀고 첫 번째 반찬을 골라 볼까요?', '다음: 퀴즈 풀기', 3);
   };
 }
 
@@ -393,7 +420,7 @@ function renderFirstDish() {
     $('#done').onclick = () => {
       S.dishes = [pick];
       const name = art.DISHES.find((d) => d.id === pick).name;
-      reward('dish1', `${name}을(를) 담았어요!`, '이제 친구에게 링크를 보내고 함께 나머지 반찬을 채워 볼까요?', '다음: 나머지 반찬 채우기', 4);
+      reward('dish1', `${josa(name, '을', '를')} 담았어요!`, '이제 친구에게 링크를 보내고 함께 나머지 반찬을 채워 볼까요?', '다음: 나머지 반찬 채우기', 4);
     };
   };
   draw();
@@ -476,7 +503,7 @@ function renderDone() {
       <h2 id="doneTitle">${doneTitle(counter.getCount())}</h2>
       <div data-progress></div>
       <p class="thanks">함께해줘서 고마워요.<br>이 도시락이 실제로 전달될 수 있도록<br>함께하시겠어요?</p>
-      <a class="btn primary big" id="donate" href="${esc(DONATE_URL || '#')}" target="_blank" rel="noopener">후원하기</a>
+      <button class="btn primary big" id="donate">후원하기 💝</button>
       <div class="row">
         <button class="btn ghost" id="saveImg">도시락 이미지 저장</button>
         <button class="btn ghost" id="reshare">친구에게 공유</button>
@@ -487,12 +514,7 @@ function renderDone() {
   </section>`;
   $('[data-progress]').innerHTML = progressHTML(counter.getCount());
   counter.addMine();
-  $('#donate').onclick = (e) => {
-    if (!DONATE_URL) {
-      e.preventDefault();
-      toast('후원 페이지는 준비 중이에요. 조금만 기다려 주세요!');
-    }
-  };
+  $('#donate').onclick = openDonate;
   $('#saveImg').onclick = saveImage;
   $('#reshare').onclick = shareLink;
   $('#again').onclick = () => {
@@ -500,6 +522,48 @@ function renderDone() {
     S = fresh();
     go(1);
   };
+}
+
+/* 후원 계좌 안내 (화면 위에 열리는 안내창) */
+function openDonate() {
+  const D = DONATE;
+  const box = document.createElement('div');
+  box.className = 'sheet-backdrop';
+  box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="sheet-close" aria-label="닫기">✕</button>
+    <h2 id="dTitle">후원 계좌 안내</h2>
+    <div class="account-card">
+      <p class="bank">${esc(D.bankEn)} · ${esc(D.bank)}</p>
+      <p class="acct">${esc(D.account)}</p>
+      <p class="holder">예금주: ${esc(D.holder)}</p>
+      <button class="btn green" id="copyAcct">📋 계좌번호 복사하기</button>
+      ${D.qrImage ? `<figure class="qr"><img src="${esc(D.qrImage)}" alt="후원 계좌 QR코드"><figcaption>QR코드로 계좌 확인하기</figcaption></figure>` : ''}
+    </div>
+    <div class="usage">
+      <h3>후원금은 어떻게 사용되나요?</h3>
+      <p>보내주신 후원금은 조선학교 학생들을 위한 도시락 준비 및 전달 활동에 사용됩니다.</p>
+      <p class="hl">후원금 사용 내역과 활동 결과는 밥심전심 인스타그램에서 확인하실 수 있습니다.</p>
+      <a class="insta" href="${esc(D.instagram)}" target="_blank" rel="noopener">📷 밥심전심 인스타그램 바로가기</a>
+    </div>
+    <p class="voluntary">후원은 자율적으로 참여하실 수 있습니다.</p>
+  </div>`;
+  document.body.appendChild(box);
+  document.body.classList.add('sheet-open');
+  const close = () => {
+    box.parentNode && box.parentNode.removeChild(box);
+    document.body.classList.remove('sheet-open');
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = (e) => e.key === 'Escape' && close();
+  document.addEventListener('keydown', onKey);
+  box.addEventListener('click', (e) => e.target === box && close());
+  $('.sheet-close', box).onclick = close;
+  $('#copyAcct', box).onclick = async () => {
+    // 은행 앱이 자동으로 알아보도록 "은행명 + 숫자만" 복사합니다.
+    const ok = await copyText(`${D.bank} ${D.account.replace(/[^0-9]/g, '')}`);
+    toast(ok ? '계좌번호를 복사했어요!' : '복사하지 못했어요. 계좌번호를 직접 적어 주세요.');
+  };
+  $('.sheet-close', box).focus();
 }
 
 /* 완성 도시락 이미지 저장 (인스타 스토리 인증용) */

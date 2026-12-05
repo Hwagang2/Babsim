@@ -3,9 +3,16 @@
 // 공동 목표: 모든 참여자의 도시락이 모여 채워지는 인분 수
 export const GOAL = 152;
 
-// ★ 후원 상세 페이지 주소 (확정되면 따옴표 안에 입력)
-//    비워 두면 후원하기 버튼을 눌렀을 때 "준비 중" 안내가 나옵니다.
-export const DONATE_URL = '';
+// ★ 후원 계좌 안내 (후원하기 버튼을 누르면 나오는 안내창)
+export const DONATE = {
+  bank: '카카오뱅크',
+  bankEn: 'KAKAOBANK',
+  account: '3333-265-389095',
+  holder: '이고은',
+  // 송금용 QR 이미지가 있으면 파일을 저장소에 올리고 경로를 적어 주세요. 예: 'img/donate-qr.png'
+  qrImage: '',
+  instagram: 'https://www.instagram.com/babsimjeonshim/',
+};
 
 // 공유할 게임 주소. 비워 두면 지금 열려 있는 페이지 주소를 공유합니다.
 export const SHARE_URL = '';

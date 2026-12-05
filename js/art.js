@@ -42,6 +42,8 @@ export const DISHES = [
   { id: 'tteokgalbi', name: '떡갈비' },
   { id: 'lotus', name: '연근조림' },
   { id: 'beans', name: '콩자반' },
+  { id: 'sausage', name: '문어소시지' },
+  { id: 'tomato', name: '방울토마토' },
 ];
 
 export const LETTER_FONT = "'Gaegu', 'Nanum Pen Script', cursive";
@@ -382,121 +384,236 @@ export function dishSVG(id) {
         const y = (r() - 0.5) * 40;
         return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="#2a2020"/><circle cx="${(x - 1.5).toFixed(1)}" cy="${(y - 1.6).toFixed(1)}" r="1.2" fill="#fff" opacity=".6"/>`;
       }).join('');
+    case 'sausage':
+      return [[-13, -4, -10], [13, 4, 10]]
+        .map(
+          ([x, y, rot]) => `<g transform="translate(${x} ${y}) rotate(${rot})">
+          ${[-9, -3, 3, 9].map((lx) => `<path d="M${lx} 4 q${lx > 0 ? 3 : -3} 10 ${lx > 0 ? 6 : -6} 12" stroke="#e8553f" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('')}
+          <path d="M-12 6 C-12 -16 12 -16 12 6 Z" fill="#e8553f"/>
+          <circle cx="-4" cy="-3" r="1.8" fill="#2a1a12"/><circle cx="4" cy="-3" r="1.8" fill="#2a1a12"/>
+          <ellipse cx="-7.5" cy="1.5" rx="2.4" ry="1.4" fill="#ffb3a8"/><ellipse cx="7.5" cy="1.5" rx="2.4" ry="1.4" fill="#ffb3a8"/>
+          <path d="M-5 -10 q3 -2 6 0" stroke="#ff9a85" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+        )
+        .join('');
+    case 'tomato':
+      return [[-13, -9], [12, -6], [0, 13]]
+        .map(
+          ([x, y]) => `<g transform="translate(${x} ${y})"><circle r="12" fill="#e8382c"/><ellipse cx="-4" cy="-4" rx="3.5" ry="2.5" fill="#fff" opacity=".55"/>
+          <path d="M0 -12 l-5 -3 M0 -12 l5 -3 M0 -12 l0 -5 M0 -12 l-6 1 M0 -12 l6 1" stroke="#3f8f35" stroke-width="2.4" stroke-linecap="round"/></g>`,
+        )
+        .join('');
     default:
       return '';
   }
 }
 
 export function dishThumb(id) {
-  return `<svg viewBox="-36 -36 72 72" aria-hidden="true"><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#fff7ea" stroke="#ecd9b8"/>${dishSVG(id)}</svg>`;
+  return `<svg viewBox="-36 -36 72 72" aria-hidden="true"><defs>${OUTLINE_FILTER}</defs><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#fff6e4"/><g filter="url(#ol)">${dishSVG(id)}</g></svg>`;
 }
 
 /* ---------- 도시락 (속) ---------- */
 
-// 수북한 쌀밥: 가운데가 봉긋한 밥 덩어리 위에 밥알을 촘촘히 겹쳐 그립니다.
-let riceCache = null;
-function riceSVG() {
-  if (riceCache) return riceCache;
-  const r = rng(7);
-  const cx = 119;
-  const cy = 89;
-  // 밥 덩어리 가장자리를 울퉁불퉁하게 만드는 작은 덩이들
-  let lumps = '';
-  for (let i = 0; i < 46; i++) {
-    const a = (i / 46) * Math.PI * 2;
-    const x = cx + Math.cos(a) * (88 + r() * 6);
-    const y = cy + Math.sin(a) * (58 + r() * 5);
-    lumps += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(9 + r() * 5).toFixed(1)}" fill="#f6efe1"/>`;
-  }
-  // 밥알: 가운데로 갈수록 밝게(봉긋해 보이도록), 위에서 아래 순서로 겹쳐 그림
-  const grains = [];
-  for (let i = 0; i < 520; i++) {
+export const RICES = [
+  { id: 'plain', name: '쌀밥' },
+  { id: 'kimbap', name: '김밥' },
+  { id: 'riceball', name: '주먹밥' },
+  { id: 'animal', name: '동물모양 밥' },
+];
+
+export const SOUPS = [
+  { id: 'doenjang', name: '된장국' },
+  { id: 'kimchi', name: '김치찌개' },
+  { id: 'miyeok', name: '미역국' },
+  { id: 'egg', name: '계란국' },
+];
+
+export const nameOf = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
+
+// 고전 게임 스프라이트처럼 음식마다 진한 테두리를 둘러 주는 필터
+const OUTLINE_FILTER = `<filter id="ol" x="-15%" y="-15%" width="130%" height="130%">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/>
+  <feFlood flood-color="#4a2e1c"/><feComposite in2="d" operator="in" result="o"/>
+  <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+
+function grainsIn(r, cx, cy, rx, ry, n, size = 1) {
+  let g = '';
+  for (let i = 0; i < n; i++) {
     const a = r() * Math.PI * 2;
-    const d = Math.sqrt(r());
-    const x = cx + Math.cos(a) * d * 94;
-    const y = cy + Math.sin(a) * d * 62;
-    grains.push({ x, y, d, rot: r() * 180, s: 0.85 + r() * 0.35 });
+    const d = Math.sqrt(r()) * 0.92;
+    const x = cx + Math.cos(a) * d * rx;
+    const y = cy + Math.sin(a) * d * ry;
+    g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.6 * size).toFixed(1)}" ry="${(1.5 * size).toFixed(1)}" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff" stroke="#e6dcc8" stroke-width=".5"/>`;
   }
-  grains.sort((g1, g2) => g1.y - g2.y);
-  const shade = (d) => (d < 0.45 ? '#ffffff' : d < 0.75 ? '#fdf9f0' : '#f4ecdc');
-  const grainSVG = grains
-    .map(
-      (g) =>
-        `<ellipse cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" rx="${(4.4 * g.s).toFixed(1)}" ry="${(2.5 * g.s).toFixed(1)}" transform="rotate(${g.rot.toFixed(0)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})" fill="${shade(g.d)}" stroke="#e9e0cd" stroke-width=".6"/>`,
-    )
-    .join('');
-  let sesame = '';
-  for (let i = 0; i < 16; i++) {
-    const a = r() * Math.PI * 2;
-    const d = Math.sqrt(r()) * 0.8;
-    const x = cx + Math.cos(a) * d * 90;
-    const y = cy + Math.sin(a) * d * 58;
-    sesame += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.7" ry="1.05" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 3 ? '#2a2420' : '#e9d9a8'}"/>`;
-  }
-  riceCache = `<g class="food rice">
-    <defs>
-      <clipPath id="riceClip"><rect x="26" y="26" width="186" height="126" rx="15"/></clipPath>
-      <radialGradient id="riceDome" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8f1e3"/><stop offset="1" stop-color="#e8dcc4"/></radialGradient>
-    </defs>
-    <g clip-path="url(#riceClip)">
-      <rect x="26" y="26" width="186" height="126" fill="#efe4cf"/>
-      ${lumps}
-      <ellipse cx="${cx}" cy="${cy}" rx="96" ry="64" fill="url(#riceDome)"/>
-      ${grainSVG}
-      ${sesame}
-      <ellipse cx="${cx - 18}" cy="${cy - 18}" rx="40" ry="20" fill="#fff" opacity=".35"/>
-    </g>
-  </g>`;
-  return riceCache;
+  return g;
 }
 
-function soupSVG() {
+// 상추 바닥 (김밥·주먹밥·동물모양 밥 아래)
+function lettuce(x, y, w, h) {
+  let s = `<rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="10" fill="#7cc254"/>`;
+  const step = 16;
+  for (let px = x + 10; px <= x + w - 10; px += step) {
+    s += `<circle cx="${px}" cy="${y + 10}" r="10" fill="#8fd162"/><circle cx="${px}" cy="${y + h - 10}" r="10" fill="#6fb548"/>`;
+  }
+  for (let py = y + 22; py <= y + h - 22; py += step) {
+    s += `<circle cx="${x + 10}" cy="${py}" r="10" fill="#86ca5b"/><circle cx="${x + w - 10}" cy="${py}" r="10" fill="#79bf51"/>`;
+  }
+  return s;
+}
+
+const riceCache = {};
+function riceArt(type) {
+  if (riceCache[type]) return riceCache[type];
+  const r = rng(7 + type.length);
+  const X = 26, Y = 26, W = 186, H = 126, cx = 119, cy = 89;
+  let body = '';
+  if (type === 'kimbap') {
+    body = lettuce(X, Y, W, H);
+    const pos = [];
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) pos.push([54 + i * 43, 64 + row * 48]);
+    body += `<g filter="url(#ol)">` + pos.map(([x, y], k) => {
+      const fill = [
+        `<rect x="${x - 4}" y="${y - 9}" width="8" height="5" rx="1" fill="#ffd34d"/>`,
+        `<rect x="${x - 9}" y="${y - 3}" width="7" height="6" rx="1" fill="#f08a3c"/>`,
+        `<rect x="${x + 2}" y="${y - 3}" width="7" height="6" rx="1" fill="#4f9a3a"/>`,
+        `<rect x="${x - 4}" y="${y + 4}" width="8" height="5" rx="1" fill="#f3a3a3"/>`,
+        `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="#a8743c"/>`,
+      ].join('');
+      return `<g transform="rotate(${(k % 2 ? 6 : -5)} ${x} ${y})"><circle cx="${x}" cy="${y}" r="20" fill="#1f2a1c"/><circle cx="${x}" cy="${y}" r="16.5" fill="#fffdf7"/>${grainsIn(r, x, y, 14, 14, 16, 0.8)}${fill}</g>`;
+    }).join('') + `</g>`;
+  } else if (type === 'riceball') {
+    body = lettuce(X, Y, W, H);
+    const balls = [[66, 96, -8], [119, 84, 0], [172, 96, 8]];
+    body += `<g filter="url(#ol)">` + balls.map(([x, y, rot], k) => `<g transform="rotate(${rot} ${x} ${y})">
+      <path d="M${x} ${y - 34} C${x + 8} ${y - 34} ${x + 34} ${y + 16} ${x + 28} ${y + 26} C${x + 24} ${y + 33} ${x - 24} ${y + 33} ${x - 28} ${y + 26} C${x - 34} ${y + 16} ${x - 8} ${y - 34} ${x} ${y - 34}Z" fill="#fffdf7"/>
+      ${grainsIn(r, x, y + 6, 20, 18, 22)}
+      <rect x="${x - 14}" y="${y + 8}" width="28" height="24" rx="3" fill="#25331f"/>
+      <rect x="${x - 14}" y="${y + 8}" width="28" height="4" fill="#3a4a30"/>
+      ${k === 1 ? `<circle cx="${x}" cy="${y - 10}" r="6" fill="#d9473b"/><circle cx="${x - 2}" cy="${y - 12}" r="1.6" fill="#fff" opacity=".7"/>` : `<circle cx="${x - 6}" cy="${y - 6}" r="1.3" fill="#2a2420"/><circle cx="${x + 5}" cy="${y - 2}" r="1.3" fill="#2a2420"/><circle cx="${x + 1}" cy="${y - 14}" r="1.3" fill="#e9c94d"/>`}
+    </g>`).join('') + `</g>`;
+  } else if (type === 'animal') {
+    body = lettuce(X, Y, W, H);
+    const bears = [[80, 94, 30], [160, 84, 28]];
+    body += `<g filter="url(#ol)">` + bears.map(([x, y, s]) => `
+      <circle cx="${x - s * 0.72}" cy="${y - s * 0.74}" r="${s * 0.38}" fill="#fffdf7"/><circle cx="${x + s * 0.72}" cy="${y - s * 0.74}" r="${s * 0.38}" fill="#fffdf7"/>
+      <circle cx="${x - s * 0.72}" cy="${y - s * 0.74}" r="${s * 0.18}" fill="#f6c6c0"/><circle cx="${x + s * 0.72}" cy="${y - s * 0.74}" r="${s * 0.18}" fill="#f6c6c0"/>
+      <circle cx="${x}" cy="${y}" r="${s}" fill="#fffdf7"/>
+      ${grainsIn(r, x, y, s * 0.92, s * 0.92, 34)}
+      <circle cx="${x - s * 0.36}" cy="${y - s * 0.08}" r="${s * 0.11}" fill="#2a2018"/><circle cx="${x + s * 0.36}" cy="${y - s * 0.08}" r="${s * 0.11}" fill="#2a2018"/>
+      <circle cx="${x - s * 0.33}" cy="${y - s * 0.12}" r="${s * 0.04}" fill="#fff"/><circle cx="${x + s * 0.39}" cy="${y - s * 0.12}" r="${s * 0.04}" fill="#fff"/>
+      <ellipse cx="${x}" cy="${y + s * 0.16}" rx="${s * 0.11}" ry="${s * 0.08}" fill="#2a2018"/>
+      <path d="M${x - s * 0.16} ${y + s * 0.3} q${s * 0.08} ${s * 0.12} ${s * 0.16} 0 q${s * 0.08} ${s * 0.12} ${s * 0.16} 0" stroke="#2a2018" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="${x - s * 0.58}" cy="${y + s * 0.22}" rx="${s * 0.17}" ry="${s * 0.1}" fill="#f7a8a8" opacity=".85"/><ellipse cx="${x + s * 0.58}" cy="${y + s * 0.22}" rx="${s * 0.17}" ry="${s * 0.1}" fill="#f7a8a8" opacity=".85"/>
+    `).join('') + `</g>
+      <g filter="url(#ol)"><circle cx="122" cy="126" r="7" fill="#f08a3c"/><circle cx="196" cy="124" r="6" fill="#e8382c"/><path d="M196 117 l2 -4" stroke="#3f8f35" stroke-width="2"/></g>`;
+  } else {
+    // 쌀밥: 수북하게 쌓인 밥
+    let lumps = '';
+    for (let i = 0; i < 46; i++) {
+      const a = (i / 46) * Math.PI * 2;
+      lumps += `<circle cx="${(cx + Math.cos(a) * (88 + r() * 6)).toFixed(1)}" cy="${(cy + Math.sin(a) * (58 + r() * 5)).toFixed(1)}" r="${(9 + r() * 5).toFixed(1)}" fill="#f6efe1"/>`;
+    }
+    const grains = [];
+    for (let i = 0; i < 520; i++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r());
+      grains.push({ x: cx + Math.cos(a) * d * 94, y: cy + Math.sin(a) * d * 62, d, rot: r() * 180, s: 0.85 + r() * 0.35 });
+    }
+    grains.sort((a, b) => a.y - b.y);
+    const shade = (d) => (d < 0.45 ? '#ffffff' : d < 0.75 ? '#fdf9f0' : '#f4ecdc');
+    body = `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#efe4cf"/>${lumps}
+      <ellipse cx="${cx}" cy="${cy}" rx="96" ry="64" fill="url(#riceDome)"/>
+      ${grains.map((g) => `<ellipse cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" rx="${(4.4 * g.s).toFixed(1)}" ry="${(2.5 * g.s).toFixed(1)}" transform="rotate(${g.rot.toFixed(0)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})" fill="${shade(g.d)}" stroke="#e9e0cd" stroke-width=".6"/>`).join('')}
+      ${Array.from({ length: 14 }, (_, i) => { const a = r() * 6.28, d = Math.sqrt(r()) * 0.8; return `<ellipse cx="${(cx + Math.cos(a) * d * 90).toFixed(1)}" cy="${(cy + Math.sin(a) * d * 58).toFixed(1)}" rx="1.7" ry="1.05" fill="${i % 3 ? '#2a2420' : '#e9d9a8'}"/>`; }).join('')}
+      <ellipse cx="${cx - 18}" cy="${cy - 18}" rx="40" ry="20" fill="#fff" opacity=".35"/>`;
+  }
+  riceCache[type] = `<g class="food rice"><g clip-path="url(#riceClip)">${body}</g></g>`;
+  return riceCache[type];
+}
+
+function soupArt(type) {
+  const cx = 282, cy = 89;
+  const broth = { doenjang: '#c98d4b', kimchi: '#d9532f', miyeok: '#a8834f', egg: '#f2d68a' }[type] || '#c98d4b';
+  let top = '';
+  const tofu = (x, y, rot) => `<rect x="${x}" y="${y}" width="12" height="12" rx="2" fill="#fbf6ea" transform="rotate(${rot} ${x + 6} ${y + 6})"/>`;
+  const onion = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="#6ab04c" stroke-width="2.2"/>`;
+  if (type === 'kimchi') {
+    top = `<path d="M258 80 Q270 68 284 78 Q276 90 258 80Z" fill="#b8321c"/><path d="M262 79 Q270 74 280 78" stroke="#f6b08e" stroke-width="2.5" fill="none"/>
+      <path d="M288 98 Q300 88 310 98 Q300 108 288 98Z" fill="#b8321c"/>
+      ${tofu(276, 92, 14)}${tofu(292, 70, -12)}
+      <ellipse cx="266" cy="102" rx="9" ry="5" fill="#f2b8a0" stroke="#d98c74"/><ellipse cx="300" cy="112" rx="8" ry="4.5" fill="#f2b8a0" stroke="#d98c74"/>
+      ${onion(282, 66)}${onion(312, 86)}`;
+  } else if (type === 'miyeok') {
+    top = `<g stroke="#2f4a2a" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M252 84 q8 -10 16 -2 t16 -2 t14 4"/><path d="M258 100 q8 -8 16 0 t16 -2 t16 2"/><path d="M266 70 q8 -6 14 0 t14 0"/></g>
+      <g stroke="#3f6a36" stroke-width="2" fill="none"><path d="M256 84 q8 -8 14 -1"/><path d="M262 100 q8 -6 14 0"/></g>
+      <rect x="292" y="86" width="7" height="5" rx="1" fill="#7a4a2a"/><rect x="272" y="110" width="7" height="5" rx="1" fill="#7a4a2a"/>`;
+  } else if (type === 'egg') {
+    top = `<g fill="none" stroke-linecap="round"><path d="M254 82 q10 -10 20 0 t20 0" stroke="#fff6c8" stroke-width="7"/><path d="M254 82 q10 -10 20 0 t20 0" stroke="#ffd23f" stroke-width="4"/>
+      <path d="M262 104 q10 -8 20 0 t22 0" stroke="#fff6c8" stroke-width="7"/><path d="M262 104 q10 -8 20 0 t22 0" stroke="#ffd23f" stroke-width="4"/>
+      <path d="M284 70 q8 -6 16 0" stroke="#fff6c8" stroke-width="6"/><path d="M284 70 q8 -6 16 0" stroke="#ffd23f" stroke-width="3.5"/></g>
+      ${onion(306, 92)}${onion(270, 94)}${onion(296, 114)}`;
+  } else {
+    top = `${tofu(262, 72, 12)}${tofu(290, 94, -18)}${tofu(270, 100, 30)}${onion(298, 74)}${onion(260, 96)}${onion(286, 112)}
+      <path d="M258 70 q12 -8 20 -2" stroke="#6b8f3a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  }
   return `<g class="food soup">
-    <circle cx="282" cy="89" r="50" fill="#f6efe2" stroke="#e2d2b4" stroke-width="3"/>
-    <circle cx="282" cy="89" r="42" fill="#c98d4b"/>
-    <circle cx="282" cy="89" r="42" fill="url(#soupShine)"/>
-    <rect x="262" y="72" width="12" height="12" rx="2" fill="#fbf6ea" transform="rotate(12 268 78)"/>
-    <rect x="290" y="94" width="12" height="12" rx="2" fill="#fbf6ea" transform="rotate(-18 296 100)"/>
-    <rect x="270" y="100" width="11" height="11" rx="2" fill="#fbf6ea" transform="rotate(30 275 105)"/>
-    <circle cx="298" cy="74" r="4" fill="none" stroke="#6ab04c" stroke-width="2.2"/>
-    <circle cx="260" cy="96" r="3.5" fill="none" stroke="#6ab04c" stroke-width="2.2"/>
-    <circle cx="286" cy="112" r="3.5" fill="none" stroke="#6ab04c" stroke-width="2.2"/>
-    <path d="M258 70 q12 -8 20 -2" stroke="#6b8f3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g filter="url(#ol)"><circle cx="${cx}" cy="${cy}" r="50" fill="#f6efe2"/></g>
+    <circle cx="${cx}" cy="${cy}" r="50" fill="none" stroke="#e2d2b4" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="42" fill="${broth}"/>
+    <circle cx="${cx}" cy="${cy}" r="42" fill="url(#soupShine)"/>
+    <clipPath id="soupClip-${type}"><circle cx="${cx}" cy="${cy}" r="41"/></clipPath>
+    <g clip-path="url(#soupClip-${type})">${top}</g>
     <g class="steam" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75">
       <path d="M270 60 q-6 -8 0 -16 t0 -16"/><path d="M284 58 q-6 -8 0 -16 t0 -16"/><path d="M298 60 q-6 -8 0 -16 t0 -16"/>
     </g></g>`;
 }
 
-const SLOT = (i) => ({ x: 24 + i * 80, y: 170, w: 72, h: 76 });
+const DEFS = `<defs>${OUTLINE_FILTER}
+  <radialGradient id="soupShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="riceDome" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8f1e3"/><stop offset="1" stop-color="#e8dcc4"/></radialGradient>
+  <clipPath id="riceClip"><rect x="26" y="26" width="186" height="126" rx="15"/></clipPath>
+</defs>`;
+
+export function riceThumb(id) {
+  return `<svg viewBox="22 22 194 134" aria-hidden="true">${DEFS}<rect x="24" y="24" width="190" height="130" rx="16" fill="#fff6e4"/>${riceArt(id)}</svg>`;
+}
+export function soupThumb(id) {
+  return `<svg viewBox="222 29 120 120" aria-hidden="true">${DEFS}<circle cx="282" cy="89" r="58" fill="#fff6e4"/>${soupArt(id)}</svg>`;
+}
+
+const SLOT = (i) => ({ x: 24 + i * 80, y: 168, w: 72, h: 76 });
 
 export function traySVG(S, o = {}) {
   const hl = o.highlight;
   const dishes = S.dishes || [];
   const ph = (x, y, t) =>
-    `<text x="${x}" y="${y}" text-anchor="middle" font-family="Jua, sans-serif" font-size="18" fill="#d8c3a0">${t}</text>`;
+    `<text x="${x}" y="${y}" text-anchor="middle" font-family="Jua, sans-serif" font-size="18" fill="#d9b48a">${t}</text>`;
 
   const slots = [0, 1, 2, 3]
     .map((i) => {
       const s = SLOT(i);
       const d = dishes[i];
       const isNew = hl === 'dish1' ? i === 0 : hl === 'dishes' ? i > 0 : false;
-      return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="12" fill="#fff7ea" stroke="#e5cfa9" stroke-width="2"/>
+      return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="12" fill="#fff6e4" stroke="#b9764f" stroke-width="2.5"/>
         ${
           d
-            ? `<g class="food ${isNew ? 'pop' : ''}" style="transform-origin:${s.x + s.w / 2}px ${s.y + s.h / 2}px"><g transform="translate(${s.x + s.w / 2} ${s.y + s.h / 2}) scale(.95)">${dishSVG(d)}</g></g>`
+            ? `<g class="food ${isNew ? 'pop' : ''}" style="transform-origin:${s.x + s.w / 2}px ${s.y + s.h / 2}px"><g filter="url(#ol)" transform="translate(${s.x + s.w / 2} ${s.y + s.h / 2}) scale(.92)">${dishSVG(d)}</g></g>`
             : ph(s.x + s.w / 2, s.y + s.h / 2 + 6, '반찬')
         }`;
     })
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" class="tray-svg" role="img" aria-label="도시락 속">
-    <defs><radialGradient id="soupShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-    <rect x="12" y="16" width="344" height="252" rx="26" fill="#000" opacity=".08"/>
-    <rect x="8" y="8" width="344" height="254" rx="26" fill="#f1d9b5" stroke="#d6b183" stroke-width="3"/>
-    <rect x="24" y="24" width="190" height="130" rx="16" fill="#fff7ea" stroke="#e5cfa9" stroke-width="2"/>
-    ${S.rice ? `<g class="${hl === 'rice' ? 'pop' : ''}" style="transform-origin:119px 89px">${riceSVG()}</g>` : ph(119, 95, '밥')}
-    <circle cx="282" cy="89" r="58" fill="#fff7ea" stroke="#e5cfa9" stroke-width="2"/>
-    ${S.soup ? `<g class="${hl === 'soup' ? 'pop' : ''}" style="transform-origin:282px 89px">${soupSVG()}</g>` : ph(282, 95, '국')}
+    ${DEFS}
+    <rect x="12" y="16" width="344" height="246" rx="28" fill="#5a2a1c" opacity=".18"/>
+    <rect x="8" y="8" width="344" height="246" rx="28" fill="#e2553f" stroke="#7a2a1e" stroke-width="3.5"/>
+    <rect x="14" y="14" width="332" height="234" rx="23" fill="none" stroke="#f3836a" stroke-width="3"/>
+    <rect x="152" y="250" width="56" height="16" rx="5" fill="#e2553f" stroke="#7a2a1e" stroke-width="3"/>
+    <rect x="162" y="255" width="36" height="6" rx="3" fill="#b8402e"/>
+    <rect x="24" y="24" width="190" height="130" rx="16" fill="#fff6e4" stroke="#b9764f" stroke-width="2.5"/>
+    ${S.rice ? `<g class="${hl === 'rice' ? 'pop' : ''}" style="transform-origin:119px 89px">${riceArt(S.riceType || 'plain')}</g>` : ph(119, 95, '밥')}
+    <circle cx="282" cy="89" r="58" fill="#fff6e4" stroke="#b9764f" stroke-width="2.5"/>
+    ${S.soup ? `<g class="${hl === 'soup' ? 'pop' : ''}" style="transform-origin:282px 89px">${soupArt(S.soupType || 'doenjang')}</g>` : ph(282, 95, '국')}
     ${slots}
   </svg>`;
 }
