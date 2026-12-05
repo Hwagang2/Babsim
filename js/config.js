@@ -1,0 +1,24 @@
+// ★ 운영하면서 바꾸는 값은 모두 이 파일에 모았습니다.
+
+// 공동 목표: 모든 참여자의 도시락이 모여 채워지는 인분 수
+export const GOAL = 152;
+
+// ★ 후원 상세 페이지 주소 (확정되면 따옴표 안에 입력)
+//    비워 두면 후원하기 버튼을 눌렀을 때 "준비 중" 안내가 나옵니다.
+export const DONATE_URL = '';
+
+// 공유할 게임 주소. 비워 두면 지금 열려 있는 페이지 주소를 공유합니다.
+export const SHARE_URL = '';
+export const SHARE_TITLE = '오늘의 곽밥을 부탁해!';
+export const SHARE_TEXT = '조선학교 학생들을 위한 도시락을 함께 완성해 주세요! 🍱';
+
+// ★ Firebase 설정값 (README의 "공동 목표 집계 켜기" 참고)
+//    비워 두면 "미리보기 모드"로 동작하고, 이 기기 안에서만 숫자가 올라갑니다.
+export const FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: '',
+};

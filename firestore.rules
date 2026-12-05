@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// 공동 목표(152인분) 집계용 보안 규칙
+// - 누구나 숫자를 볼 수 있습니다.
+// - 숫자는 한 번에 1씩만 올릴 수 있고, 내리거나 지울 수 없습니다.
+// - 응원 메시지는 서버에 저장하지 않습니다(각자의 기기에만 남음).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /progress/lunchbox {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+                    && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+                    && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
