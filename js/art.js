@@ -408,7 +408,7 @@ export function dishSVG(id) {
 }
 
 export function dishThumb(id) {
-  return `<svg viewBox="-36 -36 72 72" aria-hidden="true"><defs>${OUTLINE_FILTER}</defs><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#fff6e4"/><g filter="url(#ol)">${dishSVG(id)}</g></svg>`;
+  return `<svg viewBox="-36 -36 72 72" class="thumb-svg" aria-hidden="true"><defs>${OUTLINE_FILTER}</defs><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#fff6e4"/><g filter="url(#ol)">${dishSVG(id)}</g></svg>`;
 }
 
 /* ---------- 도시락 (속) ---------- */
@@ -575,10 +575,10 @@ const DEFS = `<defs>${OUTLINE_FILTER}
 </defs>`;
 
 export function riceThumb(id) {
-  return `<svg viewBox="22 22 194 134" aria-hidden="true">${DEFS}<rect x="24" y="24" width="190" height="130" rx="16" fill="#fff6e4"/>${riceArt(id)}</svg>`;
+  return `<svg viewBox="22 22 194 134" class="thumb-svg" aria-hidden="true">${DEFS}<rect x="24" y="24" width="190" height="130" rx="16" fill="#fff6e4"/>${riceArt(id)}</svg>`;
 }
 export function soupThumb(id) {
-  return `<svg viewBox="222 29 120 120" aria-hidden="true">${DEFS}<circle cx="282" cy="89" r="58" fill="#fff6e4"/>${soupArt(id)}</svg>`;
+  return `<svg viewBox="222 29 120 120" class="thumb-svg" aria-hidden="true">${DEFS}<circle cx="282" cy="89" r="58" fill="#fff6e4"/>${soupArt(id)}</svg>`;
 }
 
 const SLOT = (i) => ({ x: 24 + i * 80, y: 168, w: 72, h: 76 });

@@ -1,7 +1,8 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205c';
-import * as art from './art.js?v=20261205c';
-import { QUIZ } from './quiz.js?v=20261205c';
-import * as counter from './counter.js?v=20261205c';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205d';
+import * as art from './art.js?v=20261205d';
+import { QUIZ } from './quiz.js?v=20261205d';
+import * as counter from './counter.js?v=20261205d';
+import { watch as watchPixels, pixelizeSoon, rasterize } from './pixel.js?v=20261205d';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -39,6 +40,7 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const screen = $('#screen');
+watchPixels(screen);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // 받침에 따라 조사 고르기: josa('된장국', '이', '가') → '된장국이'
 const josa = (word, withB, withoutB) => {
@@ -291,6 +293,7 @@ function bindStickerDrag(stage) {
     s.y = clamp(pt.y - drag.dy, 22, 296);
     drag.g.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`);
     if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+    pixelizeSoon(svg);
   });
   const end = () => {
     if (!drag) return;
@@ -591,16 +594,19 @@ async function saveImage() {
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8633a';
-    ctx.font = '15px Jua, sans-serif';
+    ctx.font = 'bold 15px Galmuri11, Jua, sans-serif';
     ctx.fillText('조선학교 학생들을 위한', W / 2, 36);
     ctx.fillStyle = '#3b2a20';
-    ctx.font = '26px Jua, sans-serif';
+    ctx.font = 'bold 26px Galmuri11, Jua, sans-serif';
     ctx.fillText('오늘의 곽밥을 부탁해!', W / 2, 66);
 
     const top = 84;
     const svg = art.wrapperSVG(S, { idp: 'ex', text: false });
-    const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-    ctx.drawImage(img, 0, top, 360, 320);
+    // 화면과 같이 도트 그림으로 그립니다.
+    const px = await rasterize(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'), 120, 107);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(px, 0, top, 360, 320);
+    ctx.imageSmoothingEnabled = true;
     // 편지 글씨는 화면과 같은 손글씨 글꼴로 따로 그립니다.
     ctx.save();
     ctx.translate(0, top);
@@ -616,12 +622,14 @@ async function saveImage() {
       const sv = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320">${S.stickers
         .map((s) => `<g transform="translate(${s.x} ${s.y})">${art.stickerSVG(s.id)}</g>`)
         .join('')}</svg>`;
-      const si = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv));
+      const si = await rasterize(sv, 120, 107);
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(si, 0, top, 360, 320);
+      ctx.imageSmoothingEnabled = true;
     }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9a6b4b';
-    ctx.font = '14px "Gowun Dodum", sans-serif';
+    ctx.font = 'bold 13px Galmuri11, "Gowun Dodum", sans-serif';
     ctx.fillText('밥심전심 @Babsimjeonshim', W / 2, H - 22);
 
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));

@@ -25,12 +25,13 @@
 index.html            게임 페이지
 status.html           참여 현황 페이지 (인스타 링크로 따로 공유해도 됩니다)
 css/style.css         디자인
-js/config.js          ★ 목표 인분, 후원 페이지 주소, 공유 문구, Firebase 설정값
+js/config.js          ★ 목표 인분, 후원 계좌, 공유 문구, Firebase 설정값
 js/quiz.js            ★ 퀴즈 문항 (현재 임시 문항)
 js/art.js             일러스트 (Claude가 코드로 그린 임시 그림)
 js/game.js            게임 진행
 js/counter.js         공동 목표 집계
 js/status.js          참여 현황 페이지
+js/pixel.js           그림을 고전 게임식 도트(픽셀) 그림으로 바꿔 보여 주기
 og.png                링크 미리보기 이미지
 fonts/                픽셀 글꼴 갈무리(Galmuri11 Bold, SIL OFL 1.1 — fonts/Galmuri-OFL.md)
 firestore.rules       ★ Firebase 보안 규칙
