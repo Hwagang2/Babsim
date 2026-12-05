@@ -1,7 +1,7 @@
 // 참여 현황 페이지: 함께 채우는 152인분 도시락이 얼마나 찼는지 보여 줍니다.
-import { GOAL, SHARE_TITLE } from './config.js?v=20261205g';
-import * as art from './art.js?v=20261205g';
-import * as counter from './counter.js?v=20261205g';
+import { GOAL, SHARE_TITLE } from './config.js?v=20261205h';
+import * as art from './art.js?v=20261205h';
+import * as counter from './counter.js?v=20261205h';
 
 const $ = (sel) => document.querySelector(sel);
 const screen = $('#screen');
