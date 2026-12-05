@@ -563,3 +563,4 @@ h1.logo::after { right: 3%; bottom: 18px; width: 21px; height: 21px; animation-d
 .stickers { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .sticker-btn { min-width: 0; padding: 2px; aspect-ratio: auto; height: auto; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .sticker-btn svg { width: 100%; height: auto; aspect-ratio: 1; max-height: 44px; }
+#donate { display: flex; align-items: center; justify-content: center; text-align: center; }

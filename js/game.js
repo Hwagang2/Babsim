@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205k';
-import * as art from './art.js?v=20261205k';
-import { QUIZ } from './quiz.js?v=20261205k';
-import * as counter from './counter.js?v=20261205k';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205l';
+import * as art from './art.js?v=20261205l';
+import { QUIZ } from './quiz.js?v=20261205l';
+import * as counter from './counter.js?v=20261205l';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -514,7 +514,7 @@ function renderDone() {
       <h2 id="doneTitle">${doneTitle(counter.getCount())}</h2>
       <div data-progress></div>
       <p class="thanks">함께해줘서 고마워요.<br>이 도시락이 실제로 전달될 수 있도록<br>함께하시겠어요?</p>
-      <button class="btn primary big" id="donate">후원하기 💝</button>
+      <button class="btn primary big" id="donate">후원하기</button>
       <div class="row">
         <button class="btn ghost" id="saveImg">도시락 이미지 저장</button>
         <button class="btn ghost" id="reshare">친구에게 공유</button>
