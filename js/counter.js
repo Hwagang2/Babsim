@@ -2,7 +2,7 @@
 // - Firebase 설정이 있으면 Firestore의 progress/lunchbox 문서의 count를 함께 씁니다.
 // - 설정이 없거나 연결에 실패하면 "미리보기 모드": 이 기기 안에서만 숫자가 올라갑니다.
 //   (미리보기 모드에서 주소 뒤에 ?count=151 을 붙이면 시작 숫자를 바꿔 볼 수 있습니다.)
-import { FIREBASE_CONFIG } from './config.js';
+import { FIREBASE_CONFIG, APP_CHECK_SITE_KEY, APP_CHECK_PROVIDER } from './config.js';
 
 const SDK = '10.12.2';
 const LOCAL_KEY = 'babsim-local-count';
@@ -26,11 +26,26 @@ export const getMode = () => mode;
 export const getCount = () => current;
 export const alreadyCounted = () => localStorage.getItem(COUNTED_KEY) === '1';
 
+// App Check: 진짜 게임 페이지에서 온 요청인지 reCAPTCHA로 확인합니다.
+async function startAppCheck(app, base) {
+  // 내 컴퓨터(localhost)에서 테스트할 때는 디버그 토큰을 씁니다.
+  // 브라우저 개발자 도구 콘솔에 찍히는 토큰을 Firebase 콘솔에 한 번 등록하면 됩니다.
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  }
+  const ac = await import(`${base}/firebase-app-check.js`);
+  const Provider = APP_CHECK_PROVIDER === 'enterprise' ? ac.ReCaptchaEnterpriseProvider : ac.ReCaptchaV3Provider;
+  ac.initializeAppCheck(app, { provider: new Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+  document.body.classList.add('recaptcha-on');
+}
+
 async function connectFirebase() {
   const base = `https://www.gstatic.com/firebasejs/${SDK}`;
   const { initializeApp } = await import(`${base}/firebase-app.js`);
   const fs = await import(`${base}/firebase-firestore.js`);
-  const db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
+  const app = initializeApp(FIREBASE_CONFIG);
+  if (APP_CHECK_SITE_KEY) await startAppCheck(app, base);
+  const db = fs.getFirestore(app);
   const ref = fs.doc(db, 'progress', 'lunchbox');
   await new Promise((resolve, reject) => {
     fs.onSnapshot(

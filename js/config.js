@@ -22,3 +22,10 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: '',
   appId: '',
 };
+
+// ★ App Check (README의 "App Check 켜기" 참고)
+//    reCAPTCHA 사이트 키를 넣으면 진짜 게임 화면에서 온 요청만 숫자를 올릴 수 있습니다.
+//    비워 두면 App Check 없이 동작합니다.
+export const APP_CHECK_SITE_KEY = '';
+// 'v3' = reCAPTCHA v3, 'enterprise' = reCAPTCHA Enterprise
+export const APP_CHECK_PROVIDER = 'v3';

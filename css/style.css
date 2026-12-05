@@ -210,6 +210,11 @@ textarea:focus, input:focus { outline: none; border-color: var(--main); }
 .thanks { font-size: 17px; margin: 14px 0 0; }
 
 .foot { text-align: center; color: #b49a7e; font-size: 12px; margin-top: 22px; }
+/* App Check(reCAPTCHA)를 켜면 화면을 가리는 배지 대신 아래쪽에 안내 문구를 보여 줍니다. */
+.recaptcha-note { display: none; margin-top: 6px; font-size: 11px; line-height: 1.5; }
+.recaptcha-note a { color: inherit; }
+.recaptcha-on .recaptcha-note { display: block; }
+.recaptcha-on .grecaptcha-badge { visibility: hidden; }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
