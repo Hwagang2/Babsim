@@ -1,8 +1,8 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205d';
-import * as art from './art.js?v=20261205d';
-import { QUIZ } from './quiz.js?v=20261205d';
-import * as counter from './counter.js?v=20261205d';
-import { watch as watchPixels, pixelizeSoon, rasterize } from './pixel.js?v=20261205d';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205e';
+import * as art from './art.js?v=20261205e';
+import { QUIZ } from './quiz.js?v=20261205e';
+import * as counter from './counter.js?v=20261205e';
+import { watch as watchPixels, pixelizeSoon, rasterize } from './pixel.js?v=20261205e';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -171,21 +171,30 @@ function render() {
 /* 시작 */
 function renderIntro() {
   const sample = { rice: true, soup: true, riceType: 'animal', soupType: 'kimchi', dishes: ['egg', 'sausage', 'tomato', 'spinach'] };
-  screen.innerHTML = `<section class="intro">
+  screen.innerHTML = `<section class="intro hero">
     <p class="eyebrow">참여형 곽밥 완성 프로젝트</p>
-    <h1>오늘의 곽밥을<br><span class="red">부탁해!</span></h1>
-    <p class="lead">조선학교 학생들을 위한 도시락을 함께 완성해 주세요.<br>여러분의 도시락이 모여 <b>${GOAL}인분</b>이 됩니다.</p>
+    <h1 class="logo" aria-label="오늘의 곽밥을 부탁해!">
+      <span class="l1">오늘의 곽밥을</span>
+      <span class="l2">부탁해!</span>
+    </h1>
+    <div class="sign">
+      <b>같이 도시락 쌀래요?</b>
+      <p>조선학교 학생들을 위한 도시락을<br>함께 완성해 주세요.<br>여러분의 도시락이 모여 <em>${GOAL}인분</em>이 됩니다.</p>
+    </div>
     <div class="stage tray float">${art.traySVG(sample)}</div>
     <a class="meter-link" href="status.html" aria-label="참여 현황 보기"><div data-progress></div></a>
-    <ol class="howto">
-      <li><b>밥</b><span>나만의 도시락 포장 꾸미기</span></li>
-      <li><b>국</b><span>학생들에게 응원 메시지 남기기</span></li>
-      <li><b>첫 반찬</b><span>조선학교 퀴즈 풀기</span></li>
-      <li><b>나머지 반찬</b><span>친구에게 링크 공유하기</span></li>
-    </ol>
+    <div class="howto-box">
+      <h3>▶ 참여 방법</h3>
+      <ol class="howto">
+        <li><b>밥</b><span>나만의 도시락 포장 꾸미기</span></li>
+        <li><b>국</b><span>학생들에게 응원 메시지 남기기</span></li>
+        <li><b>첫 반찬</b><span>조선학교 퀴즈 풀기</span></li>
+        <li><b>나머지 반찬</b><span>친구에게 링크 공유하기</span></li>
+      </ol>
+    </div>
   </section>
   <div class="cta-spacer"></div>
-  <div class="cta-bar"><button class="btn primary big" id="start">도시락 만들기 시작 🍱</button></div>`;
+  <div class="cta-bar"><button class="btn primary big" id="start"><i class="blink">▶</i> 도시락 만들기 시작</button></div>`;
   $('[data-progress]').innerHTML = progressHTML(counter.getCount());
   $('#start').onclick = () => go(1);
 }

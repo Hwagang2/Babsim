@@ -17,8 +17,8 @@ function loadImage(src) {
 }
 
 // SVG 문자열을 w×h 픽셀로 그린 캔버스를 돌려줍니다. (같은 그림은 다시 그리지 않고 기억해 둠)
-export function rasterize(markup, w, h) {
-  const key = `${w}x${h}:${markup}`;
+export function rasterize(markup, w, h, outline = '') {
+  const key = `${w}x${h}:${outline}:${markup}`;
   if (cache.has(key)) return cache.get(key);
   const job = (async () => {
     const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup));
@@ -40,6 +40,21 @@ export function rasterize(markup, w, h) {
       a[i + 1] = Math.round(a[i + 1] / 17) * 17;
       a[i + 2] = Math.round(a[i + 2] / 17) * 17;
     }
+    // 게임 캐릭터처럼 그림 바깥에 한 점 두께의 진한 테두리를 둘러 줍니다.
+    if (outline) {
+      const [r, g, b] = [1, 3, 5].map((k) => parseInt(outline.slice(k, k + 2), 16));
+      const src = new Uint8ClampedArray(a);
+      const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] === 255;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (src[i + 3] === 255) continue;
+          if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+            a[i] = r; a[i + 1] = g; a[i + 2] = b; a[i + 3] = 255;
+          }
+        }
+      }
+    }
     ctx.putImageData(d, 0, 0);
     return c;
   })();
@@ -50,11 +65,14 @@ export function rasterize(markup, w, h) {
 }
 
 // 그림 종류별 점 크기(화면에서 점 하나가 차지하는 크기, CSS 픽셀)
+// 점이 너무 굵으면 그림이 흐려 보이므로, 고전 게임 느낌만 살짝 나는 정도로 곱게 둡니다.
 function blockFor(svg) {
-  if (svg.classList.contains('grid-svg')) return 2;
-  if (svg.classList.contains('thumb-svg') || svg.closest('.sticker-btn')) return 2;
-  return 3;
+  if (svg.classList.contains('grid-svg')) return 1;
+  if (svg.classList.contains('thumb-svg') || svg.closest('.sticker-btn')) return 1.25;
+  return 1.5;
 }
+const OUTLINE = '#4a2c1a';
+const outlineFor = (svg) => (svg.classList.contains('grid-svg') ? '' : OUTLINE);
 
 export async function pixelize(svg, block = blockFor(svg)) {
   const host = svg.parentNode;
@@ -69,7 +87,7 @@ export async function pixelize(svg, block = blockFor(svg)) {
   const markup = stripText(new XMLSerializer().serializeToString(svg));
   let src;
   try {
-    src = await rasterize(markup, w, h);
+    src = await rasterize(markup, w, h, outlineFor(svg));
   } catch {
     return; // 변환에 실패하면 원래 그림을 그대로 둡니다.
   }
