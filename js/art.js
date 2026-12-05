@@ -393,19 +393,61 @@ export function dishThumb(id) {
 
 /* ---------- 도시락 (속) ---------- */
 
+// 수북한 쌀밥: 가운데가 봉긋한 밥 덩어리 위에 밥알을 촘촘히 겹쳐 그립니다.
+let riceCache = null;
 function riceSVG() {
+  if (riceCache) return riceCache;
   const r = rng(7);
-  let grains = '';
-  for (let i = 0; i < 90; i++) {
-    const x = 36 + r() * 166;
-    const y = 36 + r() * 106;
-    grains += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="1.9" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#f3eee2" stroke="#e2d9c6" stroke-width=".6"/>`;
+  const cx = 119;
+  const cy = 89;
+  // 밥 덩어리 가장자리를 울퉁불퉁하게 만드는 작은 덩이들
+  let lumps = '';
+  for (let i = 0; i < 46; i++) {
+    const a = (i / 46) * Math.PI * 2;
+    const x = cx + Math.cos(a) * (88 + r() * 6);
+    const y = cy + Math.sin(a) * (58 + r() * 5);
+    lumps += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(9 + r() * 5).toFixed(1)}" fill="#f6efe1"/>`;
   }
+  // 밥알: 가운데로 갈수록 밝게(봉긋해 보이도록), 위에서 아래 순서로 겹쳐 그림
+  const grains = [];
+  for (let i = 0; i < 520; i++) {
+    const a = r() * Math.PI * 2;
+    const d = Math.sqrt(r());
+    const x = cx + Math.cos(a) * d * 94;
+    const y = cy + Math.sin(a) * d * 62;
+    grains.push({ x, y, d, rot: r() * 180, s: 0.85 + r() * 0.35 });
+  }
+  grains.sort((g1, g2) => g1.y - g2.y);
+  const shade = (d) => (d < 0.45 ? '#ffffff' : d < 0.75 ? '#fdf9f0' : '#f4ecdc');
+  const grainSVG = grains
+    .map(
+      (g) =>
+        `<ellipse cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" rx="${(4.4 * g.s).toFixed(1)}" ry="${(2.5 * g.s).toFixed(1)}" transform="rotate(${g.rot.toFixed(0)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})" fill="${shade(g.d)}" stroke="#e9e0cd" stroke-width=".6"/>`,
+    )
+    .join('');
   let sesame = '';
-  for (let i = 0; i < 12; i++) {
-    sesame += `<ellipse cx="${(50 + r() * 140).toFixed(1)}" cy="${(46 + r() * 90).toFixed(1)}" rx="1.6" ry="1" fill="#2a2420"/>`;
+  for (let i = 0; i < 16; i++) {
+    const a = r() * Math.PI * 2;
+    const d = Math.sqrt(r()) * 0.8;
+    const x = cx + Math.cos(a) * d * 90;
+    const y = cy + Math.sin(a) * d * 58;
+    sesame += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.7" ry="1.05" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 3 ? '#2a2420' : '#e9d9a8'}"/>`;
   }
-  return `<g class="food rice"><rect x="30" y="30" width="178" height="118" rx="16" fill="#fffdf8"/>${grains}${sesame}</g>`;
+  riceCache = `<g class="food rice">
+    <defs>
+      <clipPath id="riceClip"><rect x="26" y="26" width="186" height="126" rx="15"/></clipPath>
+      <radialGradient id="riceDome" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8f1e3"/><stop offset="1" stop-color="#e8dcc4"/></radialGradient>
+    </defs>
+    <g clip-path="url(#riceClip)">
+      <rect x="26" y="26" width="186" height="126" fill="#efe4cf"/>
+      ${lumps}
+      <ellipse cx="${cx}" cy="${cy}" rx="96" ry="64" fill="url(#riceDome)"/>
+      ${grainSVG}
+      ${sesame}
+      <ellipse cx="${cx - 18}" cy="${cy - 18}" rx="40" ry="20" fill="#fff" opacity=".35"/>
+    </g>
+  </g>`;
+  return riceCache;
 }
 
 function soupSVG() {
