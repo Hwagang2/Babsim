@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205i';
-import * as art from './art.js?v=20261205i';
-import { QUIZ } from './quiz.js?v=20261205i';
-import * as counter from './counter.js?v=20261205i';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205j';
+import * as art from './art.js?v=20261205j';
+import { QUIZ } from './quiz.js?v=20261205j';
+import * as counter from './counter.js?v=20261205j';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -230,7 +230,7 @@ function renderRice() {
     <div class="field"><h3>무늬</h3><div class="chips">${optionChips(art.PATTERNS, 'pattern')}</div></div>
     <div class="field"><h3>스티커 <small>${S.stickers.length} / ${art.MAX_STICKERS}</small></h3>
       <div class="stickers">${art.STICKERS.map(
-        (s) => `<button class="sticker-btn" data-sticker="${s.id}" ${full ? 'disabled' : ''} aria-label="${s.name} 붙이기"><svg viewBox="-26 -26 52 52">${art.stickerSVG(s.id)}</svg></button>`,
+        (s) => `<button class="sticker-btn" data-sticker="${s.id}" ${full ? 'disabled' : ''} aria-label="${s.name} 붙이기"><svg viewBox="-26 -26 52 52" width="44" height="44">${art.stickerSVG(s.id)}</svg></button>`,
       ).join('')}</div>
       ${S.stickers.length ? '<button class="link" id="clearStickers">스티커 모두 떼기</button>' : ''}
     </div>

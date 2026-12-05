@@ -2,7 +2,7 @@
 // - Firebase 설정이 있으면 Firestore의 progress/lunchbox 문서의 count를 함께 씁니다.
 // - 설정이 없거나 연결에 실패하면 "미리보기 모드": 이 기기 안에서만 숫자가 올라갑니다.
 //   (미리보기 모드에서 주소 뒤에 ?count=151 을 붙이면 시작 숫자를 바꿔 볼 수 있습니다.)
-import { FIREBASE_CONFIG, APP_CHECK_SITE_KEY, APP_CHECK_PROVIDER } from './config.js?v=20261205i';
+import { FIREBASE_CONFIG, APP_CHECK_SITE_KEY, APP_CHECK_PROVIDER } from './config.js?v=20261205j';
 
 const SDK = '10.12.2';
 const LOCAL_KEY = 'babsim-local-count';

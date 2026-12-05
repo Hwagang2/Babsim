@@ -453,9 +453,17 @@ export const SOUPS = [
 export const nameOf = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
 
 // 고전 게임 스프라이트처럼 음식마다 진한 테두리를 둘러 주는 필터
-const OUTLINE_FILTER = `<filter id="ol" x="-15%" y="-15%" width="130%" height="130%">
-  <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/>
-  <feFlood flood-color="#4a2e1c"/><feComposite in2="d" operator="in" result="o"/>
+// 반찬·밥·국 테두리를 계단처럼 각진 도트 모양으로 그려, 그림은 선명하게 두고 레트로 느낌만 더합니다.
+const OUTLINE_FILTER = `<filter id="ol" x="-20%" y="-20%" width="140%" height="140%">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/>
+  <feFlood x="0" y="0" width="1.2" height="1.2" flood-color="#000"/>
+  <feComposite width="2.8" height="2.8"/>
+  <feTile result="grid"/>
+  <feComposite in="d" in2="grid" operator="in"/>
+  <feMorphology operator="dilate" radius="1.4"/>
+  <feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+  <feComposite in2="d" operator="over" result="px"/>
+  <feFlood flood-color="#4a2e1c"/><feComposite in2="px" operator="in" result="o"/>
   <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 
 // 밥 그림: 반찬과 같은 굵은 갈색 테두리(필터 #ol)로 살짝 레트로한 느낌을 맞춥니다.
@@ -627,44 +635,49 @@ function riceArt(type) {
   } else if (type === 'animal') {
     body += garnish() + bearRice(r, 74, 94, 32) + chickRice(r, 166, 94, 30);
   } else {
-    // 쌀밥: 소복하게 쌓은 밥 한 덩이. 가장자리는 밥알이 오돌토돌, 안쪽은 밥알이 고르게 몇 개만
+    // 쌀밥: 몽글몽글한 흰 밥 덩어리(구름처럼 겹친 밥) + 가운데 검은깨
     const mx = 119;
-    const my = 92;
-    const RX = 84;
+    const my = 90;
+    const RX = 82;
     const RY = 54;
-    const edge = (n, k, w, h) =>
-      Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * Math.PI * 2 + r() * 0.05;
-        const x = mx + Math.cos(a) * RX * k;
-        const y = my + Math.sin(a) * RY * k;
-        const t = (Math.atan2(RY * Math.cos(a), -RX * Math.sin(a)) * 180) / Math.PI + (r() - 0.5) * 110;
-        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${w}" ry="${h}" transform="rotate(${t.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-      }).join('');
+    // 바깥 테두리: 작은 동그라미를 둘러 몽실몽실하게
+    let rim = `<ellipse cx="${mx}" cy="${my}" rx="${RX - 6}" ry="${RY - 6}"/>`;
+    for (let i = 0; i < 34; i++) {
+      const a = (i / 34) * Math.PI * 2;
+      rim += `<circle cx="${(mx + Math.cos(a) * (RX - 8)).toFixed(1)}" cy="${(my + Math.sin(a) * (RY - 8)).toFixed(1)}" r="${(8.5 + r() * 3).toFixed(1)}"/>`;
+    }
+    // 안쪽: 하얀 밥 뭉치를 겹겹이, 사이사이 옅은 그늘이 보이게
     const pts = [];
-    for (let tries = 0; tries < 3000 && pts.length < 72; tries++) {
+    for (let tries = 0; tries < 4000 && pts.length < 60; tries++) {
       const a = r() * Math.PI * 2;
-      const d = Math.sqrt(r()) * 0.86;
+      const d = Math.sqrt(r()) * 0.9;
       const x = mx + Math.cos(a) * d * RX;
       const y = my + Math.sin(a) * d * RY;
-      if (pts.every(([px, py]) => Math.hypot(px - x, py - y) > 11)) pts.push([x, y]);
+      if (pts.every(([px, py]) => Math.hypot(px - x, py - y) > 13)) pts.push([x, y]);
     }
-    const inner = pts
-      .map(([x, y]) => {
-        const t = (r() * 180).toFixed(0);
-        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="2.6" transform="rotate(${t} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-      })
+    pts.sort((p, q) => p[1] - q[1]);
+    const blobs = pts
+      .map(([x, y]) =>
+        Array.from({ length: 3 }, () => {
+          const bx = x + (r() - 0.5) * 9;
+          const by = y + (r() - 0.5) * 7;
+          return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5 + r() * 3).toFixed(1)}"/>`;
+        }).join(''),
+      )
+      .join('');
+    const marks = [[92, 58], [130, 52], [158, 70], [74, 84], [146, 112], [96, 118], [170, 96]]
+      .map(([x, y], i) => `<path d="M${x - 3.5} ${y} q3.5 ${i % 2 ? 3 : 2.4} 7 0" />`)
+      .join('');
+    const sesame = [[-9, -3, 20], [-3, -7, 70], [4, -4, 140], [10, -1, 30], [-6, 4, 110], [1, 2, 60], [7, 6, 160], [-1, 9, 10], [-12, 6, 80], [12, 9, 120]]
+      .map(([dx, dy, t]) => `<ellipse cx="${mx + dx}" cy="${my + dy}" rx="2.6" ry="1.5" transform="rotate(${t} ${mx + dx} ${my + dy})"/>`)
       .join('');
     body = `<rect x="26" y="26" width="186" height="126" fill="#f3e6cc"/>
-      <ellipse cx="${mx + 2}" cy="${my + 12}" rx="${RX + 4}" ry="${RY}" fill="#d9c4a0" opacity=".45"/>
-      <g fill="#fffdf8" filter="url(#ol)">
-        <ellipse cx="${mx}" cy="${my}" rx="${RX - 5}" ry="${RY - 5}"/>
-        ${edge(58, 1, 7.5, 4.3)}${edge(46, 0.93, 7, 4)}
-      </g>
-      <ellipse cx="${mx}" cy="${my}" rx="${RX - 8}" ry="${RY - 8}" fill="url(#riceDome2)"/>
-
-      <g fill="#fffefa" stroke="#e6d8bd" stroke-width=".9">${edge(40, 0.84, 6, 3.4)}${inner}</g>
-      <ellipse cx="${mx - 24}" cy="${my - 20}" rx="34" ry="14" fill="#fff" opacity=".6"/>
-      ${[[98, 76], [136, 100], [150, 74], [108, 110], [82, 96], [166, 96]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="2.1" ry="1.25" transform="rotate(${i * 50} ${x} ${y})" fill="#2a2420"/>`).join('')}`;
+      <ellipse cx="${mx + 2}" cy="${my + 10}" rx="${RX + 2}" ry="${RY - 2}" fill="#d9c4a0" opacity=".45"/>
+      <g fill="#e6e0d6" filter="url(#ol)">${rim}</g>
+      <clipPath id="plainRiceClip">${rim}</clipPath>
+      <g clip-path="url(#plainRiceClip)" fill="#fffdf8">${blobs}</g>
+      <g fill="none" stroke="#4a3a30" stroke-width="1.6" stroke-linecap="round">${marks}</g>
+      <g fill="#231c18">${sesame}</g>`;
   }
   riceCache[type] = `<g class="food rice"><g clip-path="url(#riceClip)">${body}</g></g>`;
   return riceCache[type];

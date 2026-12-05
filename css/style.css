@@ -558,3 +558,8 @@ h1.logo::after { right: 3%; bottom: 18px; width: 21px; height: 21px; animation-d
   font-style: normal; font-family: var(--pixel); font-size: 10px; color: #fff; background: var(--main);
   border: 2px solid var(--main-dark); padding: 1px 4px; white-space: nowrap;
 }
+
+/* 스티커 칸: 아이폰 사파리에서 그림 크기 때문에 칸이 커져 글씨를 덮던 문제 수정 */
+.stickers { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sticker-btn { min-width: 0; padding: 2px; aspect-ratio: auto; height: auto; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.sticker-btn svg { width: 100%; height: auto; aspect-ratio: 1; max-height: 44px; }
