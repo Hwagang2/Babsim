@@ -21,6 +21,8 @@ body {
   color: var(--ink);
   font-family: 'Gowun Dodum', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -222,6 +224,44 @@ textarea:focus, input:focus { outline: none; border-color: var(--main); }
   opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100% - 32px); text-align: center; z-index: 10;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 참여 현황 버튼 (첫 화면): 진행률 상자 전체를 누르면 참여 현황 페이지로 이동 */
+.meter-link { display: block; text-decoration: none; color: inherit; }
+.meter-link .meter { transition: transform .1s, border-color .15s; }
+.meter-link:active .meter { transform: scale(.98); border-color: var(--main); }
+.meter-link .meter::after {
+  content: '참여 현황 자세히 보기 →'; display: block; margin-top: 10px; padding-top: 9px;
+  border-top: 2px dashed var(--line); font-family: 'Jua', sans-serif; color: var(--main); font-size: 16px;
+}
+
+/* 참여 현황 페이지 */
+.status { text-align: center; }
+.status.loading { color: var(--sub); padding: 60px 18px; }
+.status-title { font-size: 32px; margin: 6px 0 4px; }
+.status-title em { font-style: normal; color: var(--main); }
+.big-tray { position: relative; margin-top: 52px; }
+.pct-badge {
+  position: absolute; left: 50%; top: -46px; margin-left: -42px; width: 84px; height: 84px; border-radius: 50%; z-index: 1;
+  background: var(--main); color: #fff; display: flex; align-items: baseline; justify-content: center; padding-top: 22px;
+  font-family: 'Jua', sans-serif; box-shadow: 0 5px 0 var(--main-dark), 0 0 0 5px var(--card); transform: rotate(-6deg);
+}
+.pct-badge b { font-weight: 400; font-size: 34px; line-height: 1; }
+.pct-badge span { font-size: 16px; margin-left: 1px; }
+.status-sub { margin: 10px 0 0; font-size: 15px; }
+.status-sub b { color: var(--main); }
+.milestones { list-style: none; padding: 0; margin: 4px 0 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.milestones li {
+  background: #fff7ea; border: 2px solid var(--line); border-radius: 14px; padding: 8px 2px; font-size: 12px; color: var(--sub);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25;
+}
+.milestones .mi { font-size: 20px; height: 26px; display: grid; place-items: center; }
+.milestones b { font-family: 'Jua', sans-serif; font-weight: 400; font-size: 15px; color: var(--ink); }
+.milestones li.done { border-color: var(--green); background: #eef8e8; color: #2e6b20; }
+.milestones li.done .mi { color: #fff; background: var(--green); width: 26px; border-radius: 50%; font-size: 14px; }
+.grid-title { font-size: 20px; margin: 22px 0 2px; }
+.grid-wrap { background: #fff7ea; border: 2px solid var(--line); border-radius: 18px; padding: 10px; margin-top: 8px; }
+.grid-svg { display: block; width: 100%; height: auto; }
+.grid-svg.animate .cell.on { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; }

@@ -153,7 +153,7 @@ function renderIntro() {
     <h1>오늘의 곽밥을<br>부탁해!</h1>
     <p class="lead">조선학교 학생들을 위한 도시락을 함께 완성해 주세요.<br>여러분의 도시락이 모여 <b>${GOAL}인분</b>이 됩니다.</p>
     <div class="stage tray float">${art.traySVG(sample)}</div>
-    <div data-progress></div>
+    <a class="meter-link" href="status.html" aria-label="참여 현황 보기"><div data-progress></div></a>
     <ol class="howto">
       <li><b>밥</b><span>나만의 도시락 포장 꾸미기</span></li>
       <li><b>국</b><span>학생들에게 응원 메시지 남기기</span></li>
@@ -480,6 +480,7 @@ function renderDone() {
         <button class="btn ghost" id="saveImg">도시락 이미지 저장</button>
         <button class="btn ghost" id="reshare">친구에게 공유</button>
       </div>
+      <a class="btn ghost" href="status.html">참여 현황 보기 📊</a>
       <button class="link" id="again">새 도시락 다시 만들기</button>
     </div>
   </section>`;
