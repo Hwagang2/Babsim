@@ -15,12 +15,12 @@ export const SHARE_TEXT = '조선학교 학생들을 위한 도시락을 함께 
 // ★ Firebase 설정값 (README의 "공동 목표 집계 켜기" 참고)
 //    비워 두면 "미리보기 모드"로 동작하고, 이 기기 안에서만 숫자가 올라갑니다.
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAGeU9sKe9GwphUGlPJ1BQj2QsAqJYxjqc',
+  authDomain: 'babsimjeonsim.firebaseapp.com',
+  projectId: 'babsimjeonsim',
+  storageBucket: 'babsimjeonsim.firebasestorage.app',
+  messagingSenderId: '370236654646',
+  appId: '1:370236654646:web:d791d70b4672a0a48c0497',
 };
 
 // ★ App Check (README의 "App Check 켜기" 참고)
