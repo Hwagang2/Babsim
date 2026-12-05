@@ -554,7 +554,7 @@ function bearRice(r, x, y, s) {
     ${SHADOW(x + 2, y + s * 0.9, s * 0.95, s * 0.18)}
     <g fill="#fbf5e8" filter="url(#ol)">${ears}${face}</g>
     <clipPath id="bearClip${x}">${ears}${face}</clipPath>
-    <g clip-path="url(#bearClip${x})">${grainField(r, x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.2)}</g>
+    <g clip-path="url(#bearClip${x})">${grainField(r, x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.2, { stroke: '#ebe1cc' })}</g>
     <g fill="#f3a0a6" stroke="${INK}" stroke-width=".9">
       <circle cx="${x - s * 0.7}" cy="${y - s * 0.7}" r="${s * 0.15}"/><circle cx="${x + s * 0.7}" cy="${y - s * 0.7}" r="${s * 0.15}"/>
       <circle cx="${x - s * 0.6}" cy="${y + s * 0.26}" r="${s * 0.14}"/><circle cx="${x + s * 0.6}" cy="${y + s * 0.26}" r="${s * 0.14}"/>
@@ -588,6 +588,30 @@ function chickRice(r, x, y, s) {
   </g>`;
 }
 
+// 동물모양 밥 주변 곁들임: 브로콜리, 당근 꽃, 방울토마토, 메추리알, 완두콩
+function garnish() {
+  const broccoli = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">
+    <path d="M-3 4 L-4 16 Q0 18 4 16 L3 4Z" fill="#a8d67a"/>
+    <circle cx="-7" cy="0" r="7" fill="#4e9a34"/><circle cx="7" cy="0" r="7" fill="#4e9a34"/><circle cx="0" cy="-6" r="8" fill="#5aab3c"/>
+    <circle cx="-3" cy="-8" r="2" fill="#7cc458"/><circle cx="5" cy="-3" r="1.8" fill="#7cc458"/><circle cx="-8" cy="-2" r="1.6" fill="#7cc458"/></g>`;
+  const carrot = (x, y, rot = 0) => {
+    const petals = [0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * 5.5).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * 5.5).toFixed(1)}" r="5"/>`).join('');
+    return `<g transform="translate(${x} ${y}) rotate(${rot})"><g fill="#f2873a">${petals}<circle r="6"/></g><circle r="3.6" fill="#f8a95e"/></g>`;
+  };
+  const tomato = (x, y) => `<g transform="translate(${x} ${y})"><circle r="8" fill="#e8382c"/><path d="M0 -8 l-3.5 -2 M0 -8 l3.5 -2 M0 -8 v-3.5" stroke="#3f8f35" stroke-width="2" stroke-linecap="round"/></g>`;
+  const quail = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="9" ry="7.5" fill="#fffdf6"/><circle cx="0" cy="0.5" r="4.2" fill="#ffc93a"/></g>`;
+  const peas = (x, y) => `<g transform="translate(${x} ${y})" fill="#6cbb45"><circle cx="-5" cy="0" r="3.6"/><circle cx="2" cy="-2" r="3.6"/><circle cx="4" cy="5" r="3.6"/></g>`;
+  const shine = (x, y) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".75"/>`;
+  return `<g filter="url(#ol)">
+      ${broccoli(119, 46, 1)}${broccoli(40, 134, 0.85)}${broccoli(199, 134, 0.85)}
+      ${carrot(41, 43, 10)}${carrot(119, 112, -15)}${carrot(198, 45, 30)}
+      ${tomato(120, 141)}${tomato(64, 143)}
+      ${quail(174, 142)}
+      ${peas(119, 82)}
+    </g>
+    ${shine(117, 138)}${shine(61, 140)}`;
+}
+
 const riceCache = {};
 function riceArt(type) {
   if (riceCache[type]) return riceCache[type];
@@ -601,15 +625,46 @@ function riceArt(type) {
   } else if (type === 'riceball') {
     body += onigiri(r, 64, 96, 37, -10, 'sesame') + onigiri(r, 174, 96, 37, 10, 'salmon') + onigiri(r, 119, 88, 41, 0, 'plum');
   } else if (type === 'animal') {
-    body += bearRice(r, 72, 96, 36) + chickRice(r, 166, 94, 34) +
-      `<g filter="url(#ol)"><circle cx="124" cy="136" r="6" fill="#55a43c"/><circle cx="198" cy="136" r="6" fill="#e8382c"/></g>
-       <circle cx="196" cy="134" r="1.6" fill="#fff" opacity=".7"/>`;
+    body += garnish() + bearRice(r, 74, 94, 32) + chickRice(r, 166, 94, 30);
   } else {
-    // 쌀밥: 빈틈없이 소복하게 담은 흰쌀밥
-    body = `<rect x="26" y="26" width="186" height="126" fill="#fbf5e8"/>
-      ${grainField(r, 22, 22, 196, 134, { sx: 5.6, sy: 3.9, rx: 3.4, ry: 1.95 })}
-      <ellipse cx="${cx}" cy="${cy}" rx="100" ry="68" fill="url(#riceRim)"/>
-      ${[[96, 70], [132, 96], [150, 74], [104, 106], [124, 64], [82, 92], [160, 104], [70, 66]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="1.2" transform="rotate(${i * 50} ${x} ${y})" fill="#2a2420"/>`).join('')}`;
+    // 쌀밥: 소복하게 쌓은 밥 한 덩이. 가장자리는 밥알이 오돌토돌, 안쪽은 밥알이 고르게 몇 개만
+    const mx = 119;
+    const my = 92;
+    const RX = 84;
+    const RY = 54;
+    const edge = (n, k, w, h) =>
+      Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2 + r() * 0.05;
+        const x = mx + Math.cos(a) * RX * k;
+        const y = my + Math.sin(a) * RY * k;
+        const t = (Math.atan2(RY * Math.cos(a), -RX * Math.sin(a)) * 180) / Math.PI + (r() - 0.5) * 110;
+        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${w}" ry="${h}" transform="rotate(${t.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      }).join('');
+    const pts = [];
+    for (let tries = 0; tries < 3000 && pts.length < 72; tries++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r()) * 0.86;
+      const x = mx + Math.cos(a) * d * RX;
+      const y = my + Math.sin(a) * d * RY;
+      if (pts.every(([px, py]) => Math.hypot(px - x, py - y) > 11)) pts.push([x, y]);
+    }
+    const inner = pts
+      .map(([x, y]) => {
+        const t = (r() * 180).toFixed(0);
+        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="2.6" transform="rotate(${t} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      })
+      .join('');
+    body = `<rect x="26" y="26" width="186" height="126" fill="#f3e6cc"/>
+      <ellipse cx="${mx + 2}" cy="${my + 12}" rx="${RX + 4}" ry="${RY}" fill="#d9c4a0" opacity=".45"/>
+      <g fill="#fffdf8" filter="url(#ol)">
+        <ellipse cx="${mx}" cy="${my}" rx="${RX - 5}" ry="${RY - 5}"/>
+        ${edge(58, 1, 7.5, 4.3)}${edge(46, 0.93, 7, 4)}
+      </g>
+      <ellipse cx="${mx}" cy="${my}" rx="${RX - 8}" ry="${RY - 8}" fill="url(#riceDome2)"/>
+
+      <g fill="#fffefa" stroke="#e6d8bd" stroke-width=".9">${edge(40, 0.84, 6, 3.4)}${inner}</g>
+      <ellipse cx="${mx - 24}" cy="${my - 20}" rx="34" ry="14" fill="#fff" opacity=".6"/>
+      ${[[98, 76], [136, 100], [150, 74], [108, 110], [82, 96], [166, 96]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="2.1" ry="1.25" transform="rotate(${i * 50} ${x} ${y})" fill="#2a2420"/>`).join('')}`;
   }
   riceCache[type] = `<g class="food rice"><g clip-path="url(#riceClip)">${body}</g></g>`;
   return riceCache[type];
@@ -657,6 +712,8 @@ const DEFS = `<defs>${OUTLINE_FILTER}
   <radialGradient id="soupShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <radialGradient id="riceDome" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8f1e3"/><stop offset="1" stop-color="#e8dcc4"/></radialGradient>
   <radialGradient id="riceRim" cx=".5" cy=".5" r=".55"><stop offset=".7" stop-color="#c9b48a" stop-opacity="0"/><stop offset="1" stop-color="#c9b48a" stop-opacity=".4"/></radialGradient>
+  <radialGradient id="riceLump" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fdf9f0"/><stop offset="1" stop-color="#ede1c8"/></radialGradient>
+  <radialGradient id="riceDome2" cx=".42" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fcf7ec"/><stop offset="1" stop-color="#eadbbd"/></radialGradient>
   <radialGradient id="riceSoft" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#fbf6ea"/><stop offset="1" stop-color="#eee3cc"/></radialGradient>
   <clipPath id="riceClip"><rect x="26" y="26" width="186" height="126" rx="15"/></clipPath>
 </defs>`;
