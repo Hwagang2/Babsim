@@ -472,21 +472,6 @@ body.sheet-open { overflow: hidden; }
 .account-card, .usage { border-style: solid; border-width: 8px 8px 10px; border-radius: 0; background: none; box-shadow: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='13' shape-rendering='crispEdges'%3E%3Crect x='2' y='1' width='8' height='12' fill='%23c9ab82'/%3E%3Crect x='1' y='2' width='10' height='10' fill='%23c9ab82'/%3E%3Crect x='0' y='3' width='12' height='8' fill='%23c9ab82'/%3E%3Crect x='2' y='0' width='8' height='12' fill='%235b3a24'/%3E%3Crect x='1' y='1' width='10' height='10' fill='%235b3a24'/%3E%3Crect x='0' y='2' width='12' height='8' fill='%235b3a24'/%3E%3Crect x='2' y='1' width='8' height='10' fill='%23fffdf5'/%3E%3Crect x='1' y='2' width='10' height='8' fill='%23fffdf5'/%3E%3C/svg%3E") 4 4 5 fill / 8px 8px 10px; }
 .kicker, .eyebrow { border-style: solid; border-width: 8px 8px 10px; border-radius: 0; background: none; box-shadow: none; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='13' shape-rendering='crispEdges'%3E%3Crect x='2' y='1' width='8' height='12' fill='%237e2618'/%3E%3Crect x='1' y='2' width='10' height='10' fill='%237e2618'/%3E%3Crect x='0' y='3' width='12' height='8' fill='%237e2618'/%3E%3Crect x='2' y='0' width='8' height='12' fill='%237e2618'/%3E%3Crect x='1' y='1' width='10' height='10' fill='%237e2618'/%3E%3Crect x='0' y='2' width='12' height='8' fill='%237e2618'/%3E%3Crect x='2' y='1' width='8' height='10' fill='%23e2553f'/%3E%3Crect x='1' y='2' width='10' height='8' fill='%23e2553f'/%3E%3C/svg%3E") 4 4 5 fill / 8px 8px 10px; color: #fff; }
 
-/* ---------- 픽셀 아트 그림 (js/pixel.js) ---------- */
-.px-host { position: relative; }
-.px-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
-.stage .px-overlay, .grid-wrap .px-overlay, .layer .px-overlay { position: absolute; }
-.px-overlay *:not(text):not(tspan) { fill-opacity: 0 !important; stroke-opacity: 0 !important; filter: none !important; }
-.px-hide { display: none !important; }
-.food-pick .px-canvas, .dish .px-canvas { width: 100%; }
-.sticker-btn .px-canvas { width: 100%; height: 100%; object-fit: contain; }
-/* 그림 안쪽 움직임 대신 그림 전체가 톡 튀어나오게 */
-.reward .stage { animation: pxPop .6s steps(6) both; }
-@keyframes pxPop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
-.grid-wrap .px-canvas { animation: fadeIn .6s steps(4) both; }
-.stage.float { animation: pxFloat 1.6s steps(2) infinite; }
-@keyframes pxFloat { 50% { transform: translateY(-6px); } }
-
 /* ---------- 픽셀 글꼴과 각진 부품 ---------- */
 h2, h3, .btn, .chip, .opt, .kicker, .eyebrow, .lead b, .desc b, .hint, .link, .input > span, .meter-head, .status-sub, .grid-title, .thanks, .q, .feedback b, .sheet h2, .account-card .acct, .account-card .bank { font-family: var(--pixel); }
 h2 { letter-spacing: -.02em; line-height: 1.35; }
@@ -505,7 +490,6 @@ textarea:focus, input:focus { outline: 3px solid #ffd84a; outline-offset: 2px; }
 .topbar { border-radius: 0; border-bottom: 3px solid var(--edge); }
 .sheet-close { border-radius: 0 !important; font-family: var(--pixel); }
 .feedback { border-radius: 0; border: 3px dashed var(--edge); }
-.px-overlay text, .px-overlay text * { fill-opacity: 1 !important; stroke-opacity: 1 !important; }
 .account-card .acct { font-size: clamp(24px, 8vw, 34px); white-space: nowrap; letter-spacing: -.02em; }
 .meter-head { font-size: 13px; gap: 8px; }
 .meter-head span { white-space: nowrap; }
