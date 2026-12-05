@@ -108,9 +108,10 @@ function render(n) {
       <h2 class="grid-title">152인분 도시락판</h2>
       <p class="desc">도시락 하나가 완성될 때마다 한 칸씩 채워져요.</p>
       <div class="grid-wrap" id="grid"></div>
-      <a class="btn primary big" href="./">나도 도시락 만들기 🍱</a>
       <button class="btn ghost" id="share">참여 현황 공유하기</button>
-    </section>`;
+    </section>
+    <div class="cta-spacer"></div>
+    <div class="cta-bar"><a class="btn primary big" href="./">나도 도시락 만들기 🍱</a></div>`;
     $('#share').onclick = shareStatus;
   }
   $('#headline').innerHTML = headline(n);

@@ -160,8 +160,9 @@ function renderIntro() {
       <li><b>첫 반찬</b><span>조선학교 퀴즈 풀기</span></li>
       <li><b>나머지 반찬</b><span>친구에게 링크 공유하기</span></li>
     </ol>
-    <button class="btn primary big" id="start">도시락 만들기 시작</button>
-  </section>`;
+  </section>
+  <div class="cta-spacer"></div>
+  <div class="cta-bar"><button class="btn primary big" id="start">도시락 만들기 시작 🍱</button></div>`;
   $('[data-progress]').innerHTML = progressHTML(counter.getCount());
   $('#start').onclick = () => go(1);
 }

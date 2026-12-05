@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -262,6 +263,17 @@ textarea:focus, input:focus { outline: none; border-color: var(--main); }
 .grid-wrap { background: #fff7ea; border: 2px solid var(--line); border-radius: 18px; padding: 10px; margin-top: 8px; }
 .grid-svg { display: block; width: 100%; height: auto; }
 .grid-svg.animate .cell.on { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+/* 화면 아래에 늘 떠 있는 참여 버튼 (첫 화면, 참여 현황) */
+.cta-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(255, 244, 226, 0), var(--bg) 38%);
+  pointer-events: none;
+}
+.cta-bar .btn { max-width: 448px; margin: 0 auto; pointer-events: auto; animation: rise .4s .2s ease both; }
+.cta-spacer { height: 92px; }
+body:has(.cta-bar) .toast { bottom: calc(104px + env(safe-area-inset-bottom)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; }
