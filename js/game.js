@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205f';
-import * as art from './art.js?v=20261205f';
-import { QUIZ } from './quiz.js?v=20261205f';
-import * as counter from './counter.js?v=20261205f';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205g';
+import * as art from './art.js?v=20261205g';
+import { QUIZ } from './quiz.js?v=20261205g';
+import * as counter from './counter.js?v=20261205g';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -408,10 +408,13 @@ function renderQuiz() {
   );
 }
 
-function dishGrid(list, selected) {
+// 반찬 12가지를 한 줄에 4개씩 3줄로 보여 줍니다. (already: 이미 담은 반찬)
+function dishGrid(list, selected, already = '') {
   return `<div class="dishes">${list
-    .map(
-      (d) => `<button class="dish" data-dish="${d.id}" aria-pressed="${selected.includes(d.id)}">${art.dishThumb(d.id)}<span>${d.name}</span></button>`,
+    .map((d) =>
+      d.id === already
+        ? `<div class="dish in" aria-label="${d.name} (이미 담았어요)">${art.dishThumb(d.id)}<span>${d.name}</span><em>담았어요</em></div>`
+        : `<button class="dish" data-dish="${d.id}" aria-pressed="${selected.includes(d.id)}">${art.dishThumb(d.id)}<span>${d.name}</span></button>`,
     )
     .join('')}</div>`;
 }
@@ -470,13 +473,12 @@ function renderShare() {
 
 function renderMoreDishes() {
   let picks = [];
-  const rest = art.DISHES.filter((d) => d.id !== S.dishes[0]);
   const draw = () => {
     screen.innerHTML = `<section class="card">
       <p class="kicker">4단계 · 나머지 반찬</p>
       <h2>나머지 반찬 3가지를<br>골라 주세요</h2>
       <p class="pick-count"><b>${picks.length}</b> / 3</p>
-      ${dishGrid(rest, picks)}
+      ${dishGrid(art.DISHES, picks, S.dishes[0])}
       <button class="btn primary big" id="done" ${picks.length === 3 ? '' : 'disabled'}>도시락 완성하기 🍱</button>
     </section>`;
     $$('[data-dish]').forEach(

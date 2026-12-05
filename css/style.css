@@ -542,3 +542,19 @@ h1.logo::after { right: 3%; bottom: 18px; width: 21px; height: 21px; animation-d
 .howto-box .howto span { word-break: keep-all; }
 .steps li { color: #2f5e1d; opacity: 1; }
 .steps li.now, .steps li.done { color: #4a2c1a; }
+
+/* 고르기 칸: 이름 길이와 상관없이 모든 칸을 같은 크기로 (4칸 × 3줄) */
+.dishes, .food-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.food-pick, .dish { min-width: 0; padding: 4px 2px 6px; justify-content: flex-start; position: relative; }
+.food-pick svg, .dish svg { width: 100%; aspect-ratio: 1; height: auto; }
+.food-pick svg { aspect-ratio: 194 / 134; }
+.dish span, .food-pick span {
+  display: block; width: 100%; text-align: center; font-size: 10.5px; letter-spacing: -.06em;
+  white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+.dish.in svg, .dish.in span { opacity: .45; }
+.dish.in em {
+  position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%) rotate(-8deg);
+  font-style: normal; font-family: var(--pixel); font-size: 10px; color: #fff; background: var(--main);
+  border: 2px solid var(--main-dark); padding: 1px 4px; white-space: nowrap;
+}
