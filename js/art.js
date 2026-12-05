@@ -453,6 +453,10 @@ export const SOUPS = [
 export const nameOf = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
 
 // 고전 게임 스프라이트처럼 음식마다 진한 테두리를 둘러 주는 필터
+// 도트 테두리 필터는 그림의 기준점(0,0)을 중심으로 격자를 깔기 때문에, 그림 가운데를 기준점으로 옮겨서 적용합니다.
+const stepped = (cx, cy, id, inner) =>
+  `<g transform="translate(${cx} ${cy})"><g filter="url(#${id})"><g transform="translate(${-cx} ${-cy})">${inner}</g></g></g>`;
+
 // 반찬·밥·국 테두리를 계단처럼 각진 도트 모양으로 그려, 그림은 선명하게 두고 레트로 느낌만 더합니다.
 const OUTLINE_FILTER = `<filter id="ol" x="-20%" y="-20%" width="140%" height="140%">
   <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/>
@@ -545,7 +549,7 @@ function onigiri(r, x, y, s, rot, top) {
   }[top];
   return `<g transform="rotate(${rot} ${x} ${y})">
     ${SHADOW(x + 2, (y + 0.82 * s).toFixed(1), (0.95 * s).toFixed(1), (0.18 * s).toFixed(1))}
-    <path d="${body}" fill="#fbf5e8" filter="url(#ol)"/>
+    ${stepped(x, y, 'olb', `<path d="${body}" fill="#fbf5e8"/>`)}
     <clipPath id="${clip}"><path d="${body}"/></clipPath>
     <g clip-path="url(#${clip})">${grainField(r, x - s, y - s, s * 2, s * 1.9, { sx: 5.6, sy: 4, rx: 3.1, ry: 1.8 })}</g>
     <path d="M${p(-0.4, 0.22)} L${p(0.4, 0.22)} L${p(0.4, 0.84)} Q${p(0, 0.88)} ${p(-0.4, 0.84)}Z" fill="#202b22" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
@@ -560,7 +564,7 @@ function bearRice(r, x, y, s) {
   const face = bumpy(x, y, s, s * 0.9, 48, 2.3);
   return `<g>
     ${SHADOW(x + 2, y + s * 0.9, s * 0.95, s * 0.18)}
-    <g fill="#fbf5e8" filter="url(#ol)">${ears}${face}</g>
+    ${stepped(x, y, 'olb', `<g fill="#fbf5e8">${ears}${face}</g>`)}
     <clipPath id="bearClip${x}">${ears}${face}</clipPath>
     <g clip-path="url(#bearClip${x})">${grainField(r, x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.2, { stroke: '#ebe1cc' })}</g>
     <g fill="#f3a0a6" stroke="${INK}" stroke-width=".9">
@@ -581,8 +585,7 @@ function chickRice(r, x, y, s) {
   const body = bumpy(x, y, s, s * 0.9, 48, 2.3);
   return `<g>
     ${SHADOW(x + 2, y + s * 0.9, s * 0.95, s * 0.18)}
-    <path d="M${x - s * 0.12} ${y - s * 0.84} q${s * 0.06} ${-s * 0.32} ${s * 0.24} ${-s * 0.24} q${-s * 0.06} ${s * 0.12} ${-s * 0.04} ${s * 0.24}Z" fill="#55a43c" filter="url(#ol)"/>
-    <g fill="#ffd95a" filter="url(#ol)">${body}</g>
+    ${stepped(x, y, 'olb', `<path d="M${x - s * 0.12} ${y - s * 0.84} q${s * 0.06} ${-s * 0.32} ${s * 0.24} ${-s * 0.24} q${-s * 0.06} ${s * 0.12} ${-s * 0.04} ${s * 0.24}Z" fill="#55a43c"/><g fill="#ffd95a">${body}</g>`)}
     <clipPath id="chickClip${x}">${body}</clipPath>
     <g clip-path="url(#chickClip${x})">${grainField(r, x - s * 1.1, y - s, s * 2.2, s * 2, { fill: '#ffe680', stroke: '#e8b532' })}</g>
     <g fill="#1d241e">
@@ -610,13 +613,13 @@ function garnish() {
   const quail = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="9" ry="7.5" fill="#fffdf6"/><circle cx="0" cy="0.5" r="4.2" fill="#ffc93a"/></g>`;
   const peas = (x, y) => `<g transform="translate(${x} ${y})" fill="#6cbb45"><circle cx="-5" cy="0" r="3.6"/><circle cx="2" cy="-2" r="3.6"/><circle cx="4" cy="5" r="3.6"/></g>`;
   const shine = (x, y) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".75"/>`;
-  return `<g filter="url(#ol)">
+  return `${stepped(119, 89, 'ol', `
       ${broccoli(119, 46, 1)}${broccoli(40, 134, 0.85)}${broccoli(199, 134, 0.85)}
       ${carrot(41, 43, 10)}${carrot(119, 112, -15)}${carrot(198, 45, 30)}
       ${tomato(120, 141)}${tomato(64, 143)}
       ${quail(174, 142)}
       ${peas(119, 82)}
-    </g>
+    `)}
     ${shine(117, 138)}${shine(61, 140)}`;
 }
 
@@ -635,48 +638,19 @@ function riceArt(type) {
   } else if (type === 'animal') {
     body += garnish() + bearRice(r, 74, 94, 32) + chickRice(r, 166, 94, 30);
   } else {
-    // 쌀밥: 몽글몽글한 흰 밥 덩어리(구름처럼 겹친 밥) + 가운데 검은깨
-    const mx = 119;
-    const my = 90;
-    const RX = 82;
-    const RY = 54;
-    // 바깥 테두리: 작은 동그라미를 둘러 몽실몽실하게
-    let rim = `<ellipse cx="${mx}" cy="${my}" rx="${RX - 6}" ry="${RY - 6}"/>`;
-    for (let i = 0; i < 34; i++) {
-      const a = (i / 34) * Math.PI * 2;
-      rim += `<circle cx="${(mx + Math.cos(a) * (RX - 8)).toFixed(1)}" cy="${(my + Math.sin(a) * (RY - 8)).toFixed(1)}" r="${(8.5 + r() * 3).toFixed(1)}"/>`;
-    }
-    // 안쪽: 하얀 밥 뭉치를 겹겹이, 사이사이 옅은 그늘이 보이게
-    const pts = [];
-    for (let tries = 0; tries < 4000 && pts.length < 60; tries++) {
-      const a = r() * Math.PI * 2;
-      const d = Math.sqrt(r()) * 0.9;
-      const x = mx + Math.cos(a) * d * RX;
-      const y = my + Math.sin(a) * d * RY;
-      if (pts.every(([px, py]) => Math.hypot(px - x, py - y) > 13)) pts.push([x, y]);
-    }
-    pts.sort((p, q) => p[1] - q[1]);
-    const blobs = pts
-      .map(([x, y]) =>
-        Array.from({ length: 3 }, () => {
-          const bx = x + (r() - 0.5) * 9;
-          const by = y + (r() - 0.5) * 7;
-          return `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(5.5 + r() * 3).toFixed(1)}"/>`;
-        }).join(''),
-      )
-      .join('');
-    const marks = [[92, 58], [130, 52], [158, 70], [74, 84], [146, 112], [96, 118], [170, 96]]
-      .map(([x, y], i) => `<path d="M${x - 3.5} ${y} q3.5 ${i % 2 ? 3 : 2.4} 7 0" />`)
-      .join('');
+    // 쌀밥: 밥알이 보이는 소복한 흰쌀밥 한 덩이 (곰돌이 밥과 같은 결) + 가운데 검은깨
+    const mound = bumpy(119, 90, 82, 52, 64, 3.4);
     const sesame = [[-9, -3, 20], [-3, -7, 70], [4, -4, 140], [10, -1, 30], [-6, 4, 110], [1, 2, 60], [7, 6, 160], [-1, 9, 10], [-12, 6, 80], [12, 9, 120]]
-      .map(([dx, dy, t]) => `<ellipse cx="${mx + dx}" cy="${my + dy}" rx="2.6" ry="1.5" transform="rotate(${t} ${mx + dx} ${my + dy})"/>`)
+      .map(([dx, dy, t]) => `<ellipse cx="${119 + dx}" cy="${88 + dy}" rx="2.7" ry="1.55" transform="rotate(${t} ${119 + dx} ${88 + dy})"/>`)
       .join('');
     body = `<rect x="26" y="26" width="186" height="126" fill="#f3e6cc"/>
-      <ellipse cx="${mx + 2}" cy="${my + 10}" rx="${RX + 2}" ry="${RY - 2}" fill="#d9c4a0" opacity=".45"/>
-      <g fill="#e6e0d6" filter="url(#ol)">${rim}</g>
-      <clipPath id="plainRiceClip">${rim}</clipPath>
-      <g clip-path="url(#plainRiceClip)" fill="#fffdf8">${blobs}</g>
-      <g fill="none" stroke="#4a3a30" stroke-width="1.6" stroke-linecap="round">${marks}</g>
+      <ellipse cx="122" cy="132" rx="82" ry="12" fill="#c9b08a" opacity=".4"/>
+      ${stepped(119, 90, 'olb', `<g fill="#fbf5e8">${mound}</g>`)}
+      <clipPath id="plainMound">${mound}</clipPath>
+      <g clip-path="url(#plainMound)">
+        ${grainField(r, 32, 34, 176, 112, { stroke: '#ebe1cc' })}
+        <ellipse cx="119" cy="90" rx="86" ry="56" fill="url(#moundShade)"/>
+      </g>
       <g fill="#231c18">${sesame}</g>`;
   }
   riceCache[type] = `<g class="food rice"><g clip-path="url(#riceClip)">${body}</g></g>`;
@@ -710,7 +684,7 @@ function soupArt(type) {
       <path d="M258 70 q12 -8 20 -2" stroke="#6b8f3a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   }
   return `<g class="food soup">
-    <g filter="url(#ol)"><circle cx="${cx}" cy="${cy}" r="50" fill="#f6efe2"/></g>
+    ${stepped(cx, cy, 'ol', `<circle cx="${cx}" cy="${cy}" r="50" fill="#f6efe2"/>`)}
     <circle cx="${cx}" cy="${cy}" r="50" fill="none" stroke="#e2d2b4" stroke-width="3"/>
     <circle cx="${cx}" cy="${cy}" r="42" fill="${broth}"/>
     <circle cx="${cx}" cy="${cy}" r="42" fill="url(#soupShine)"/>
@@ -721,12 +695,27 @@ function soupArt(type) {
     </g></g>`;
 }
 
-const DEFS = `<defs>${OUTLINE_FILTER}
+// 밥(주먹밥·동물모양 밥·쌀밥)용: 김밥처럼 두껍고 울퉁불퉁하게 각진 도트 테두리
+const OUTLINE_BOLD = `<filter id="olb" x="-20%" y="-20%" width="140%" height="140%">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="d"/>
+  <feFlood x="0" y="0" width="1.4" height="1.4" flood-color="#000"/>
+  <feComposite width="3.6" height="3.6"/>
+  <feTile result="grid"/>
+  <feComposite in="d" in2="grid" operator="in"/>
+  <feMorphology operator="dilate" radius="1.8"/>
+  <feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+  <feComposite in2="d" operator="over" result="px"/>
+  <feFlood flood-color="#4a2e1c"/><feComposite in2="px" operator="in" result="o"/>
+  <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+
+const DEFS = `<defs>${OUTLINE_FILTER}${OUTLINE_BOLD}
   <radialGradient id="soupShine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <radialGradient id="riceDome" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f8f1e3"/><stop offset="1" stop-color="#e8dcc4"/></radialGradient>
   <radialGradient id="riceRim" cx=".5" cy=".5" r=".55"><stop offset=".7" stop-color="#c9b48a" stop-opacity="0"/><stop offset="1" stop-color="#c9b48a" stop-opacity=".4"/></radialGradient>
   <radialGradient id="riceLump" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fdf9f0"/><stop offset="1" stop-color="#ede1c8"/></radialGradient>
   <radialGradient id="riceDome2" cx=".42" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fcf7ec"/><stop offset="1" stop-color="#eadbbd"/></radialGradient>
+  <linearGradient id="domeShade" x1="0" y1="0" x2="1" y2="1"><stop offset=".35" stop-color="#ffffff" stop-opacity=".25"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#d9c6a2" stop-opacity=".55"/></linearGradient>
+  <radialGradient id="moundShade" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#cdb68e" stop-opacity=".45"/></radialGradient>
   <radialGradient id="riceSoft" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#fbf6ea"/><stop offset="1" stop-color="#eee3cc"/></radialGradient>
   <clipPath id="riceClip"><rect x="26" y="26" width="186" height="126" rx="15"/></clipPath>
 </defs>`;

@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205j';
-import * as art from './art.js?v=20261205j';
-import { QUIZ } from './quiz.js?v=20261205j';
-import * as counter from './counter.js?v=20261205j';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205k';
+import * as art from './art.js?v=20261205k';
+import { QUIZ } from './quiz.js?v=20261205k';
+import * as counter from './counter.js?v=20261205k';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
