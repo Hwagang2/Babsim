@@ -36,7 +36,7 @@ firestore.rules       ★ Firebase 보안 규칙
 1. **퀴즈**: `js/quiz.js`의 임시 문항을 팀이 확인한 확정본으로 바꿉니다.
 2. **후원 페이지**: `js/config.js`의 `DONATE_URL`에 주소를 넣습니다. 비워 두면 "준비 중" 안내가 나옵니다.
 3. **공유 문구**: `js/config.js`의 `SHARE_TEXT`.
-4. **링크 미리보기 이미지**: `index.html`의 `og:image` 주석을 풀고 이미지 주소를 넣습니다.
+4. **링크 미리보기 이미지**: `og.png`(1200×630). 게임 주소가 `https://hwagang2.github.io/Babsim/`이 아니게 되면 `index.html`의 `og:url`, `og:image` 주소를 바꿉니다.
 5. **일러스트**: 팀 그림이 준비되면 `js/art.js`의 그림을 바꿉니다.
 
 ## 미리보기 모드
