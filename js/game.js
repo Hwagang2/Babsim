@@ -1,13 +1,13 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261205l';
-import * as art from './art.js?v=20261205l';
-import { QUIZ } from './quiz.js?v=20261205l';
-import * as counter from './counter.js?v=20261205l';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261207a';
+import * as art from './art.js?v=20261207a';
+import { QUIZ } from './quiz.js?v=20261207a';
+import * as counter from './counter.js?v=20261207a';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
 const KEY = 'babsim-state-v1';
 const fresh = () => ({
-  step: 0, // 0 시작, 1 밥, 2 국, 3 첫 반찬, 4 나머지 반찬, 5 완성
+  step: 0, // 0 시작, 1 밥, 2 국, 3 퀴즈 반찬, 4 마지막 반찬, 5 완성
   pkg: 'bojagi',
   color: 'tomato',
   pattern: 'dots',
@@ -131,7 +131,7 @@ counter.onChange((n) => {
 
 /* ---------- 화면 ---------- */
 
-const STEP_LABELS = ['밥', '국', '첫 반찬', '나머지 반찬', '완성'];
+const STEP_LABELS = ['밥', '국', '퀴즈 반찬', '마지막 반찬', '완성'];
 
 function renderSteps() {
   const el = $('#steps');
@@ -186,8 +186,8 @@ function renderIntro() {
       <ol class="howto">
         <li><b>밥</b><span>나만의 도시락 포장 꾸미기</span></li>
         <li><b>국</b><span>학생들에게 응원 메시지 남기기</span></li>
-        <li><b>첫 반찬</b><span>조선학교 퀴즈 풀기</span></li>
-        <li><b>나머지 반찬</b><span>친구에게 링크 공유하기</span></li>
+        <li><b>퀴즈 반찬</b><span>퀴즈 한 문제마다 반찬 하나</span></li>
+        <li><b>마지막 반찬</b><span>친구에게 링크 공유하기</span></li>
       </ol>
     </div>
   </section>
@@ -363,17 +363,20 @@ function renderSoup() {
   btn.onclick = () => {
     S.soup = true;
     const name = art.nameOf(art.SOUPS, S.soupType);
-    reward('soup', `따뜻한 ${josa(name, '이', '가')} 준비됐어요!`, '응원 편지가 포장지에 새겨졌어요. 이제 조선학교 퀴즈를 풀고 첫 번째 반찬을 골라 볼까요?', '다음: 퀴즈 풀기', 3);
+    reward('soup', `따뜻한 ${josa(name, '이', '가')} 준비됐어요!`, '응원 편지가 포장지에 새겨졌어요. 이제 조선학교 퀴즈를 풀고, 한 문제마다 반찬을 하나씩 담아 볼까요?', '다음: 퀴즈 풀기', 3);
   };
 }
 
-/* 3단계: 첫 반찬 = 퀴즈 */
+/* 3단계: 퀴즈 반찬 = 한 문제 맞힐 때마다 반찬 하나 */
 function renderQuiz() {
-  if (S.quiz >= QUIZ.length) return renderFirstDish();
+  // 문제를 하나 풀 때마다 반찬을 하나씩 고릅니다.
+  if (S.dishes.length < Math.min(S.quiz, QUIZ.length)) return renderQuizDish();
+  if (S.quiz >= QUIZ.length) return go(4);
   const Q = QUIZ[S.quiz];
   screen.innerHTML = `<section class="card">
-    <p class="kicker">3단계 · 첫 번째 반찬</p>
+    <p class="kicker">3단계 · 퀴즈 반찬</p>
     <h2>조선학교 퀴즈를 풀어 보세요</h2>
+    <p class="desc">한 문제를 맞힐 때마다 반찬을 하나씩 담을 수 있어요.</p>
     <div class="quiz-progress">${QUIZ.map((_, i) => `<i class="${i < S.quiz ? 'done' : i === S.quiz ? 'now' : ''}"></i>`).join('')}<span>${S.quiz + 1} / ${QUIZ.length}</span></div>
     <div class="qcard">
       <p class="q">Q. ${esc(Q.q)}</p>
@@ -389,9 +392,8 @@ function renderQuiz() {
         if (i === Q.answer) {
           b.classList.add('correct');
           $$('.opt').forEach((x) => (x.disabled = true));
-          const last = S.quiz === QUIZ.length - 1;
           fb.className = 'feedback ok';
-          fb.innerHTML = `<b>정답이에요! 🎉</b><p>${esc(Q.explain)}</p><button class="btn primary" id="nextQ">${last ? '첫 번째 반찬 고르기' : '다음 문제'}</button>`;
+          fb.innerHTML = `<b>정답이에요! 🎉</b><p>${esc(Q.explain)}</p><button class="btn primary" id="nextQ">${S.quiz + 1}번째 반찬 고르기</button>`;
           $('#nextQ').onclick = () => {
             S.quiz += 1;
             save();
@@ -409,43 +411,51 @@ function renderQuiz() {
 }
 
 // 반찬 12가지를 한 줄에 4개씩 3줄로 보여 줍니다. (already: 이미 담은 반찬)
-function dishGrid(list, selected, already = '') {
+function dishGrid(list, selected, already = []) {
   return `<div class="dishes">${list
     .map((d) =>
-      d.id === already
+      already.includes(d.id)
         ? `<div class="dish in" aria-label="${d.name} (이미 담았어요)">${art.dishThumb(d.id)}<span>${d.name}</span><em>담았어요</em></div>`
         : `<button class="dish" data-dish="${d.id}" aria-pressed="${selected.includes(d.id)}">${art.dishThumb(d.id)}<span>${d.name}</span></button>`,
     )
     .join('')}</div>`;
 }
 
-function renderFirstDish() {
-  let pick = S.dishes[0] || null;
+function renderQuizDish() {
+  const n = S.dishes.length; // 이번에 고를 반찬 순서 (0부터)
+  let pick = null;
   const draw = () => {
     screen.innerHTML = `<section class="card">
-      <p class="kicker">3단계 · 첫 번째 반찬</p>
-      <h2>퀴즈를 모두 풀었어요!<br>첫 번째 반찬을 골라 주세요</h2>
-      ${dishGrid(art.DISHES, pick ? [pick] : [])}
-      <button class="btn primary big" id="done" ${pick ? '' : 'disabled'}>첫 번째 반찬 담기</button>
+      <p class="kicker">3단계 · 퀴즈 반찬 ${n + 1} / ${QUIZ.length}</p>
+      <h2>${n + 1}번 문제를 맞혔어요!<br>반찬 하나를 골라 주세요</h2>
+      ${dishGrid(art.DISHES, pick ? [pick] : [], S.dishes)}
+      <button class="btn primary big" id="done" ${pick ? '' : 'disabled'}>이 반찬 담기</button>
     </section>`;
     $$('[data-dish]').forEach((b) => (b.onclick = () => ((pick = b.dataset.dish), draw())));
     $('#done').onclick = () => {
-      S.dishes = [pick];
+      S.dishes = [...S.dishes, pick];
       const name = art.DISHES.find((d) => d.id === pick).name;
-      reward('dish1', `${josa(name, '을', '를')} 담았어요!`, '이제 친구에게 링크를 보내고 함께 나머지 반찬을 채워 볼까요?', '다음: 나머지 반찬 채우기', 4);
+      const last = S.dishes.length >= QUIZ.length;
+      reward(
+        `dish-${n}`,
+        `${josa(name, '을', '를')} 담았어요!`,
+        last ? '퀴즈를 모두 풀었어요! 이제 친구에게 링크를 보내고 마지막 반찬을 채워 볼까요?' : '다음 문제를 풀고 반찬을 하나 더 담아 볼까요?',
+        last ? '다음: 마지막 반찬 채우기' : '다음 문제 풀기',
+        last ? 4 : 3,
+      );
     };
   };
   draw();
 }
 
-/* 4단계: 나머지 반찬 = 링크 공유 */
+/* 4단계: 마지막 반찬 = 링크 공유 */
 function renderShare() {
   if (S.shared) return renderMoreDishes();
   screen.innerHTML = `<section class="card">
-    <p class="kicker">4단계 · 나머지 반찬</p>
+    <p class="kicker">4단계 · 마지막 반찬</p>
     <h2>친구와 함께<br>도시락을 완성해요</h2>
     <div class="stage tray">${art.traySVG(S)}</div>
-    <p class="desc">친구에게 함께 도시락을 완성하자는 메시지를 보내 주세요.<br>공유하면 <b>나머지 반찬 3가지</b>를 고를 수 있어요.</p>
+    <p class="desc">친구에게 함께 도시락을 완성하자는 메시지를 보내 주세요.<br>공유하면 <b>마지막 반찬</b>을 고를 수 있어요.</p>
     <div class="share-preview">
       <p>${esc(SHARE_TEXT)}</p>
       <small>${esc(shareUrl())}</small>
@@ -456,7 +466,7 @@ function renderShare() {
   const unlock = () => {
     S.shared = true;
     save();
-    toast('고마워요! 나머지 반찬이 도착했어요 🍱');
+    toast('고마워요! 마지막 반찬이 도착했어요 🍱');
     renderShare();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -472,27 +482,29 @@ function renderShare() {
 }
 
 function renderMoreDishes() {
+  const need = Math.max(1, 4 - S.dishes.length); // 도시락 반찬 칸은 4개
   let picks = [];
   const draw = () => {
     screen.innerHTML = `<section class="card">
-      <p class="kicker">4단계 · 나머지 반찬</p>
-      <h2>나머지 반찬 3가지를<br>골라 주세요</h2>
-      <p class="pick-count"><b>${picks.length}</b> / 3</p>
-      ${dishGrid(art.DISHES, picks, S.dishes[0])}
-      <button class="btn primary big" id="done" ${picks.length === 3 ? '' : 'disabled'}>도시락 완성하기 🍱</button>
+      <p class="kicker">4단계 · 마지막 반찬</p>
+      <h2>마지막 반찬${need > 1 ? ` ${need}가지를` : '을'}<br>골라 주세요</h2>
+      <p class="pick-count"><b>${picks.length}</b> / ${need}</p>
+      ${dishGrid(art.DISHES, picks, S.dishes)}
+      <button class="btn primary big" id="done" ${picks.length === need ? '' : 'disabled'}>도시락 완성하기 🍱</button>
     </section>`;
     $$('[data-dish]').forEach(
       (b) =>
         (b.onclick = () => {
           const id = b.dataset.dish;
           if (picks.includes(id)) picks = picks.filter((p) => p !== id);
-          else if (picks.length < 3) picks.push(id);
-          else toast('반찬은 3가지까지 고를 수 있어요.');
+          else if (need === 1) picks = [id];
+          else if (picks.length < need) picks.push(id);
+          else toast(`반찬은 ${need}가지까지 고를 수 있어요.`);
           draw();
         }),
     );
     $('#done').onclick = () => {
-      S.dishes = [S.dishes[0], ...picks];
+      S.dishes = [...S.dishes, ...picks].slice(0, 4);
       go(5);
     };
   };

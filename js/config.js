@@ -10,7 +10,7 @@ export const DONATE = {
   account: '3333-265-389095',
   holder: '이고은',
   // 송금용 QR 이미지가 있으면 파일을 저장소에 올리고 경로를 적어 주세요. 예: 'img/donate-qr.png'
-  qrImage: '',
+  qrImage: 'img/donate-qr.png',
   instagram: 'https://www.instagram.com/babsimjeonshim/',
 };
 

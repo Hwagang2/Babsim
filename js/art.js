@@ -739,7 +739,7 @@ export function traySVG(S, o = {}) {
     .map((i) => {
       const s = SLOT(i);
       const d = dishes[i];
-      const isNew = hl === 'dish1' ? i === 0 : hl === 'dishes' ? i > 0 : false;
+      const isNew = typeof hl === 'string' && hl.startsWith('dish-') ? i === Number(hl.slice(5)) : hl === 'dishes' ? i > 0 : false;
       return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="12" fill="#fff6e4" stroke="#b9764f" stroke-width="2.5"/>
         ${
           d
