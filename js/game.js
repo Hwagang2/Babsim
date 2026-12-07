@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261207a';
-import * as art from './art.js?v=20261207a';
-import { QUIZ } from './quiz.js?v=20261207a';
-import * as counter from './counter.js?v=20261207a';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261207b';
+import * as art from './art.js?v=20261207b';
+import { QUIZ } from './quiz.js?v=20261207b';
+import * as counter from './counter.js?v=20261207b';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -645,7 +645,7 @@ async function saveImage() {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9a6b4b';
     ctx.font = 'bold 13px Galmuri11, "Gowun Dodum", sans-serif';
-    ctx.fillText('밥심전심 @Babsimjeonshim', W / 2, H - 22);
+    ctx.fillText('밥심전심 @babsimjeonsim', W / 2, H - 22);
 
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     const file = new File([blob], 'my-gwakbap.png', { type: 'image/png' });

@@ -11,7 +11,7 @@ export const DONATE = {
   holder: '이고은',
   // 송금용 QR 이미지가 있으면 파일을 저장소에 올리고 경로를 적어 주세요. 예: 'img/donate-qr.png'
   qrImage: 'img/donate-qr.png',
-  instagram: 'https://www.instagram.com/babsimjeonshim/',
+  instagram: 'https://www.instagram.com/babsimjeonsim/',
 };
 
 // 공유할 게임 주소. 비워 두면 지금 열려 있는 페이지 주소를 공유합니다.
