@@ -1,7 +1,7 @@
 // 참여 현황 페이지: 함께 채우는 152인분 도시락이 얼마나 찼는지 보여 줍니다.
-import { GOAL, SHARE_TITLE } from './config.js?v=20261207b';
-import * as art from './art.js?v=20261207b';
-import * as counter from './counter.js?v=20261207b';
+import { GOAL, SHARE_TITLE } from './config.js?v=20261222a';
+import * as art from './art.js?v=20261222a';
+import * as counter from './counter.js?v=20261222a';
 
 const $ = (sel) => document.querySelector(sel);
 const screen = $('#screen');
@@ -118,7 +118,9 @@ function render(n) {
   }
   $('#headline').innerHTML = headline(n);
   $('#sub').innerHTML = subline(n);
-  $('#note').hidden = counter.getMode() !== 'local';
+  const mode = counter.getMode();
+  $('#note').hidden = mode === 'firebase';
+  $('#note').textContent = mode === 'local' ? '미리보기 모드: 이 기기에서만 집계돼요' : '인터넷 연결이 불안정해요. 연결되면 자동으로 반영할게요.';
   $('#tray').innerHTML = art.traySVG(trayState(pct));
   $('#grid').innerHTML = gridSVG(n, firstTime);
   $('#milestones').innerHTML = MILESTONES.map(

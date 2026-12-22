@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261207b';
-import * as art from './art.js?v=20261207b';
-import { QUIZ } from './quiz.js?v=20261207b';
-import * as counter from './counter.js?v=20261207b';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261222a';
+import * as art from './art.js?v=20261222a';
+import { QUIZ } from './quiz.js?v=20261222a';
+import * as counter from './counter.js?v=20261222a';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -22,6 +22,7 @@ const fresh = () => ({
   dishes: [],
   shared: false,
   reward: null,
+  counted: false, // 이 도시락을 공동 목표에 더했는지 (새로고침으로 또 더해지지 않게)
 });
 
 let S = load();
@@ -115,11 +116,13 @@ async function shareLink() {
 
 function progressHTML(n) {
   const pct = Math.min(100, (n / GOAL) * 100);
-  const local = counter.getMode() === 'local';
+  const mode = counter.getMode();
+  const local = mode === 'local';
   return `<div class="meter">
     <div class="meter-head"><b>함께 채우는 ${GOAL}인분 도시락</b><span><strong>${n}</strong> / ${GOAL}인분</span></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${Math.min(n, GOAL)}"><i style="width:${pct}%"></i></div>
     ${local ? '<small class="note">미리보기 모드: 이 기기에서만 집계돼요</small>' : ''}
+    ${mode === 'offline' ? '<small class="note">인터넷 연결이 불안정해요. 연결되면 자동으로 반영할게요.</small>' : ''}
   </div>`;
 }
 
@@ -536,12 +539,16 @@ function renderDone() {
     </div>
   </section>`;
   $('[data-progress]').innerHTML = progressHTML(counter.getCount());
-  counter.addMine();
+  if (!S.counted) {
+    S.counted = true;
+    save();
+    counter.addMine();
+  }
   $('#donate').onclick = openDonate;
   $('#saveImg').onclick = saveImage;
   $('#reshare').onclick = shareLink;
   $('#again').onclick = () => {
-    if (!confirm('새 도시락을 처음부터 만들까요?\n(공동 목표에는 기기당 1인분만 더해져요)')) return;
+    if (!confirm('새 도시락을 처음부터 만들까요?\n(완성하면 공동 목표에 1인분이 또 더해져요)')) return;
     S = fresh();
     go(1);
   };
