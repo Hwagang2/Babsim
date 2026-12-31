@@ -1,7 +1,7 @@
-import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261222a';
-import * as art from './art.js?v=20261222a';
-import { QUIZ } from './quiz.js?v=20261222a';
-import * as counter from './counter.js?v=20261222a';
+import { GOAL, SHARE_URL, SHARE_TEXT, SHARE_TITLE, DONATE } from './config.js?v=20261231a';
+import * as art from './art.js?v=20261231a';
+import { QUIZ } from './quiz.js?v=20261231a';
+import * as counter from './counter.js?v=20261231a';
 
 /* ---------- 상태 (새로고침해도 이어서 할 수 있게 기기에 저장) ---------- */
 
@@ -20,7 +20,6 @@ const fresh = () => ({
   soup: false,
   quiz: 0,
   dishes: [],
-  shared: false,
   reward: null,
   counted: false, // 이 도시락을 공동 목표에 더했는지 (새로고침으로 또 더해지지 않게)
 });
@@ -95,7 +94,7 @@ async function copyText(text) {
   }
 }
 
-// 공유창을 열고, 실제로 공유(또는 복사)했으면 true
+// 공유창을 엽니다. 공유창이 없는 브라우저에서는 링크를 복사합니다.
 async function shareLink() {
   const url = shareUrl();
   if (navigator.share) {
@@ -166,7 +165,7 @@ function reward(item, title, desc, nextLabel, nextStep) {
 function render() {
   renderSteps();
   if (S.reward) return renderReward();
-  [renderIntro, renderRice, renderSoup, renderQuiz, renderShare, renderDone][S.step]();
+  [renderIntro, renderRice, renderSoup, renderQuiz, renderMoreDishes, renderDone][S.step]();
 }
 
 /* 시작 */
@@ -190,7 +189,7 @@ function renderIntro() {
         <li><b>밥</b><span>나만의 도시락 포장 꾸미기</span></li>
         <li><b>국</b><span>학생들에게 응원 메시지 남기기</span></li>
         <li><b>퀴즈 반찬</b><span>퀴즈 한 문제마다 반찬 하나</span></li>
-        <li><b>마지막 반찬</b><span>친구에게 링크 공유하기</span></li>
+        <li><b>마지막 반찬</b><span>도시락의 남은 한 칸 채우기</span></li>
       </ol>
     </div>
   </section>
@@ -442,7 +441,7 @@ function renderQuizDish() {
       reward(
         `dish-${n}`,
         `${josa(name, '을', '를')} 담았어요!`,
-        last ? '퀴즈를 모두 풀었어요! 이제 친구에게 링크를 보내고 마지막 반찬을 채워 볼까요?' : '다음 문제를 풀고 반찬을 하나 더 담아 볼까요?',
+        last ? '퀴즈를 모두 풀었어요! 이제 마지막 반찬을 채워 볼까요?' : '다음 문제를 풀고 반찬을 하나 더 담아 볼까요?',
         last ? '다음: 마지막 반찬 채우기' : '다음 문제 풀기',
         last ? 4 : 3,
       );
@@ -451,39 +450,7 @@ function renderQuizDish() {
   draw();
 }
 
-/* 4단계: 마지막 반찬 = 링크 공유 */
-function renderShare() {
-  if (S.shared) return renderMoreDishes();
-  screen.innerHTML = `<section class="card">
-    <p class="kicker">4단계 · 마지막 반찬</p>
-    <h2>친구와 함께<br>도시락을 완성해요</h2>
-    <div class="stage tray">${art.traySVG(S)}</div>
-    <p class="desc">친구에게 함께 도시락을 완성하자는 메시지를 보내 주세요.<br>공유하면 <b>마지막 반찬</b>을 고를 수 있어요.</p>
-    <div class="share-preview">
-      <p>${esc(SHARE_TEXT)}</p>
-      <small>${esc(shareUrl())}</small>
-    </div>
-    <button class="btn primary big" id="share">링크 공유하기 💌</button>
-    <button class="btn ghost" id="copy">링크만 복사하기</button>
-  </section>`;
-  const unlock = () => {
-    S.shared = true;
-    save();
-    toast('고마워요! 마지막 반찬이 도착했어요 🍱');
-    renderShare();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  $('#share').onclick = async () => {
-    if (await shareLink()) unlock();
-  };
-  $('#copy').onclick = async () => {
-    if (await copyText(`${SHARE_TEXT}\n${shareUrl()}`)) {
-      toast('링크를 복사했어요! 친구에게 붙여 넣어 보내 주세요.');
-      setTimeout(unlock, 900);
-    } else toast('복사하지 못했어요. 공유하기 버튼을 눌러 주세요.');
-  };
-}
-
+/* 4단계: 마지막 반찬 고르기 */
 function renderMoreDishes() {
   const need = Math.max(1, 4 - S.dishes.length); // 도시락 반찬 칸은 4개
   let picks = [];
@@ -532,7 +499,7 @@ function renderDone() {
       <button class="btn primary big" id="donate">후원하기</button>
       <div class="row">
         <button class="btn ghost" id="saveImg">도시락 이미지 저장</button>
-        <button class="btn ghost" id="reshare">친구에게 공유</button>
+        <button class="btn ghost" id="share">링크 공유하기 💌</button>
       </div>
       <a class="btn ghost" href="status.html">참여 현황 보기 📊</a>
       <button class="link" id="again">새 도시락 다시 만들기</button>
@@ -546,7 +513,7 @@ function renderDone() {
   }
   $('#donate').onclick = openDonate;
   $('#saveImg').onclick = saveImage;
-  $('#reshare').onclick = shareLink;
+  $('#share').onclick = shareLink;
   $('#again').onclick = () => {
     if (!confirm('새 도시락을 처음부터 만들까요?\n(완성하면 공동 목표에 1인분이 또 더해져요)')) return;
     S = fresh();

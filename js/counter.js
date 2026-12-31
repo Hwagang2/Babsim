@@ -5,7 +5,7 @@
 // - 서버에 보내지 못하면 기기에 적어 두고 자동으로 다시 보냅니다.
 // - Firebase 설정이 비어 있으면 "미리보기 모드": 이 기기 안에서만 숫자가 올라갑니다.
 //   (미리보기 모드에서 주소 뒤에 ?count=151 을 붙이면 시작 숫자를 바꿔 볼 수 있습니다.)
-import { FIREBASE_CONFIG } from './config.js?v=20261222a';
+import { FIREBASE_CONFIG } from './config.js?v=20261231a';
 
 const LOCAL_KEY = 'babsim-local-count';
 const OLD_COUNTED_KEY = 'babsim-counted'; // 예전 버전의 "기기당 1번" 표시 (지금은 쓰지 않음)
